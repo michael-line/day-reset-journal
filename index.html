@@ -1,44 +1,29 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>一日重置手札</title>
-  <!-- 載入 Tailwind CSS -->
+  <title>一日重置手札 · 雲端同步版</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入 Google Fonts (Noto Sans TC 與 Inter) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
-  <!-- 載入 Tone.js 用於溫和的鬧鐘提示音效 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            paper: '#F7F3EC',
-            card: '#FFFDF9',
-            ink: '#2E2D2A',
-            muted: '#6E6A63',
-            forest: '#2E4F46',
-            'forest-light': '#E6EFEA',
-            caramel: '#A66A38',
-            'caramel-light': '#F6ECE3',
-            line: '#E5DDD0',
+            paper: '#F7F3EC', card: '#FFFDF9', ink: '#2E2D2A', muted: '#6E6A63',
+            forest: '#2E4F46', 'forest-light': '#E6EFEA',
+            caramel: '#A66A38', 'caramel-light': '#F6ECE3', line: '#E5DDD0',
           },
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
-          },
+          fontFamily: { sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'] },
         },
       },
     };
   </script>
-
   <style>
-    /* 基礎紙張質感與防止水平捲動 */
     html, body {
       background-color: #F7F3EC;
       background-image: radial-gradient(#E5DDD0 0.7px, transparent 0.7px);
@@ -48,1010 +33,477 @@
       -webkit-tap-highlight-color: transparent;
       font-family: "Noto Sans TC", Inter, system-ui, sans-serif;
     }
-
-    /* 三段式字體大小控制 */
     body.font-sm { font-size: 14px; }
     body.font-md { font-size: 16px; }
     body.font-lg { font-size: 18px; }
-
-    /* 自訂滑桿樣式 */
-    input[type="range"].journal-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 10px;
-      border-radius: 999px;
-      background: #E5DDD0;
-      outline: none;
-    }
-    input[type="range"].journal-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #A66A38;
-      border: 3px solid #FFFDF9;
-      box-shadow: 0 2px 6px rgba(46, 45, 42, 0.2);
-      cursor: pointer;
-    }
-
-    /* 任務勾選彈跳動畫 */
-    @keyframes popCheck {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.18); }
-      100% { transform: scale(1); }
-    }
-    .animate-pop {
-      animation: popCheck 0.28s ease-out;
-    }
-
-    /* 卡片柔美陰影 */
     .journal-card {
       background-color: #FFFDF9;
       border: 1px solid #E5DDD0;
       box-shadow: 0 4px 14px rgba(46, 45, 42, 0.04);
       border-radius: 1.25rem;
     }
-
-    /* 隱藏捲軸但保留滾動功能 */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="font-lg min-h-screen flex flex-col">
-
-  <!-- 頂部工具列 -->
   <header class="sticky top-0 z-30 bg-[#F7F3EC]/95 backdrop-blur-md border-b border-line px-4 py-3">
     <div class="max-w-xl mx-auto flex flex-col gap-2.5">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h1 class="text-[1.25em] font-bold text-forest tracking-tight leading-tight flex items-center gap-2">
-            <span>📓</span> 一日重置手札
-          </h1>
-          <p id="today-date" class="text-[0.8em] text-muted font-medium mt-0.5"></p>
+          <h1 class="text-[1.2em] font-bold text-forest flex items-center gap-2"><span>📓</span> 一日重置手札</h1>
+          <p id="today-date" class="text-[0.78em] text-muted mt-0.5"></p>
         </div>
-
-        <!-- 匯出與歷史紀錄按鈕 -->
         <div class="flex items-center gap-1.5">
-          <button
-            id="btn-export"
-            type="button"
-            class="px-2.5 py-2 rounded-xl bg-card border border-line text-[0.78em] font-medium text-ink active:scale-95 transition flex items-center gap-1 shadow-sm"
-            title="匯出 JSON 備份"
-          >
-            <span>匯出</span>
-          </button>
-          <button
-            id="btn-history"
-            type="button"
-            class="px-3 py-2 rounded-xl bg-forest text-white text-[0.78em] font-medium active:scale-95 transition flex items-center gap-1 shadow-sm"
-          >
-            <span id="btn-history-label">歷史紀錄</span>
-          </button>
+          <button id="btn-sync" type="button" class="px-2.5 py-2 rounded-xl bg-card border border-line text-[0.78em] font-bold text-forest">同步</button>
+          <button id="btn-settings" type="button" class="px-2.5 py-2 rounded-xl bg-card border border-line text-[0.78em] font-medium text-ink">設定</button>
+          <button id="btn-history" type="button" class="px-3 py-2 rounded-xl bg-forest text-white text-[0.78em] font-medium">歷史</button>
         </div>
       </div>
-
-      <!-- 第二列：三段字體切換 + 即時儲存狀態 -->
-      <div class="flex items-center justify-between text-[0.78em]">
+      <div class="flex items-center justify-between text-[0.76em]">
         <div class="flex items-center gap-1 bg-card border border-line p-1 rounded-xl">
-          <span class="px-1.5 text-muted">字體</span>
-          <button type="button" data-font="sm" class="font-btn px-2.5 py-1 rounded-lg font-medium transition">小</button>
-          <button type="button" data-font="md" class="font-btn px-2.5 py-1 rounded-lg font-medium transition">中</button>
-          <button type="button" data-font="lg" class="font-btn px-2.5 py-1 rounded-lg font-medium transition">大</button>
+          <button type="button" data-font="sm" class="font-btn px-2 py-0.5 rounded-lg">小</button>
+          <button type="button" data-font="md" class="font-btn px-2 py-0.5 rounded-lg">中</button>
+          <button type="button" data-font="lg" class="font-btn px-2 py-0.5 rounded-lg">大</button>
         </div>
-        <span id="save-status" class="text-muted flex items-center gap-1">
-          <span class="inline-block w-2 h-2 rounded-full bg-emerald-600/70"></span>
-          已自動儲存
-        </span>
+        <span id="sync-status" class="text-muted">● 本地就緒</span>
       </div>
     </div>
   </header>
 
-  <!-- 溫和的鬧鐘提醒彈出卡片（網頁內通知） -->
-  <div id="alarm-banner" class="hidden fixed top-24 left-4 right-4 z-50 max-w-xl mx-auto">
-    <div class="bg-forest text-white rounded-2xl p-4 shadow-xl border border-white/20 flex flex-col gap-3">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <p class="text-[0.8em] text-emerald-200 font-medium">⏰ 自我校準時間到了</p>
-          <p id="alarm-banner-text" class="text-[1.05em] font-bold mt-0.5">現在，停下來花 1 分鐘問問自己。</p>
-        </div>
-        <button id="btn-dismiss-alarm" type="button" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm">關閉</button>
-      </div>
-      <button id="btn-go-checkin" type="button" class="w-full py-2.5 rounded-xl bg-caramel text-white font-bold text-[0.95em] active:scale-[0.98] transition">
-        前往填寫晝間校準
-      </button>
-    </div>
-  </div>
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-5 py-2.5 rounded-full text-[0.86em] shadow-lg"></div>
 
-  <!-- 輕量提示 Toast -->
-  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-5 py-2.5 rounded-full text-[0.88em] font-medium shadow-lg whitespace-nowrap">
-  </div>
-
-  <!-- 主內容區 -->
-  <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-5 pb-28">
-
-    <!-- ==================== 1. 早：重塑 ==================== -->
-    <section id="tab-morning" class="tab-panel space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-[1.25em] font-bold text-ink">早：重塑</h2>
-          <p class="text-[0.85em] text-muted mt-0.5">花 30 分鐘與自己對話，先看清不想成為的樣子。</p>
-        </div>
-      </div>
-
-      <!-- 反願景卡片 -->
-      <div class="journal-card p-4 sm:p-5 space-y-4">
-        <div class="border-b border-line pb-2.5">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-caramel-light text-caramel text-[0.75em] font-bold mb-1">反願景</span>
-          <h3 class="text-[1.05em] font-bold text-ink">最不想成為的樣子</h3>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-[0.9em] font-medium text-ink">1. 哪些不滿已經麻木，但其實一直都在？</label>
-          <textarea data-morning="q1" rows="3" placeholder="寫下那些你習慣忍耐、卻消耗你的事……"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.95em] focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:bg-white transition resize-none"></textarea>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-[0.9em] font-medium text-ink">2. 若旁人只看行為不聽解釋，會以為你真正想要什麼？</label>
-          <textarea data-morning="q2" rows="3" placeholder="例如：滑手機到兩點＝其實只想放空什麼都不想……"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.95em] focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:bg-white transition resize-none"></textarea>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-[0.9em] font-medium text-ink">3. 什麼都不改，五年後的普通星期二，起床與睡前狀態會如何？</label>
-          <textarea data-morning="q3" rows="3" placeholder="誠實描繪那天的畫面與感受……"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.95em] focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:bg-white transition resize-none"></textarea>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-[0.9em] font-medium text-ink">4. 到現在還不改，最丟臉的理由是什麼？</label>
-          <textarea data-morning="q4" rows="2" placeholder="例如：怕被笑、怕做不好……"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.95em] focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:bg-white transition resize-none"></textarea>
-        </div>
-      </div>
-
-      <!-- 新身分與願景卡片 -->
-      <div class="journal-card p-4 sm:p-5 space-y-4 border-forest/30">
-        <div class="border-b border-line pb-2.5">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-forest-light text-forest text-[0.75em] font-bold mb-1">願景與認同</span>
-          <h3 class="text-[1.05em] font-bold text-ink">新身分與願景</h3>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-[0.9em] font-medium text-ink">三年後，你真正想要的一天長什麼樣子？</label>
-          <textarea data-morning="vision" rows="4" placeholder="描述早晨醒來、工作、相處與睡前的理想狀態……"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.95em] focus:outline-none focus:ring-2 focus:ring-forest/40 focus:bg-white transition resize-none"></textarea>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-[0.9em] font-bold text-forest">我是那種……的人</label>
-          <input type="text" data-morning="identity" placeholder="例如：每天穩定產出、尊重自己承諾的人"
-            class="w-full rounded-xl border-2 border-forest/30 bg-forest-light/40 p-3 text-[0.98em] font-medium text-forest placeholder:text-forest/40 focus:outline-none focus:border-forest focus:bg-white transition" />
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. 晝：校準 ==================== -->
-    <section id="tab-day" class="tab-panel hidden space-y-5">
-      <div>
-        <h2 class="text-[1.25em] font-bold text-ink">晝：校準</h2>
-        <p class="text-[0.85em] text-muted mt-0.5">照常生活，透過鬧鐘中斷慣性、校準方向。</p>
-      </div>
-
-      <!-- 進度與通知設定卡 -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-5 pb-28 space-y-5">
+    <!-- 早：重塑 -->
+    <section id="tab-morning" class="tab-panel space-y-4">
       <div class="journal-card p-4 space-y-3">
-        <div class="flex items-center justify-between text-[0.9em] font-bold">
-          <span class="text-forest">今日校準進度</span>
-          <span id="checkin-progress-text" class="text-caramel">0 / 4</span>
+        <h2 class="text-[1.15em] font-bold text-forest">早課：重塑與願景版</h2>
+        <input type="text" id="morning-identity" placeholder="我想成為怎樣的人（例：穩定產出且守承諾的人）" class="w-full rounded-xl border border-forest/30 bg-forest-light/40 p-3 text-[0.95em]" />
+        <textarea id="morning-vision-text" rows="3" placeholder="目標願景版文字（三年後理想的一天）……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
+        <div class="flex items-center gap-2">
+          <input type="file" id="vision-image-input" accept="image/*" class="text-[0.82em]" />
+          <button id="btn-upload-vision" type="button" class="px-3 py-1.5 rounded-xl bg-forest text-white text-[0.82em] font-bold shrink-0">上傳願景圖</button>
         </div>
-        <div class="w-full h-3 bg-line rounded-full overflow-hidden">
-          <div id="checkin-progress-bar" class="h-full bg-forest rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <button id="btn-notify-perm" type="button"
-          class="w-full py-2.5 px-3 rounded-xl border border-forest/30 bg-forest-light text-forest text-[0.88em] font-bold active:scale-[0.99] transition flex items-center justify-center gap-2">
-          <span>🔔</span> <span id="notify-btn-text">開啟瀏覽器通知提醒</span>
-        </button>
-      </div>
-
-      <!-- 4 個可自訂校準時段容器 -->
-      <div id="checkins-container" class="space-y-3.5"></div>
-    </section>
-
-    <!-- ==================== 3. 晚：宣言 ==================== -->
-    <section id="tab-evening" class="tab-panel hidden space-y-5">
-      <div>
-        <h2 class="text-[1.25em] font-bold text-ink">晚：宣言</h2>
-        <p class="text-[0.85em] text-muted mt-0.5">把今天的觀察收斂成兩句有力的宣言。</p>
-      </div>
-
-      <!-- 對照早上寫的新身分 -->
-      <div class="rounded-2xl bg-forest-light border border-forest/20 p-4">
-        <p class="text-[0.78em] font-bold text-forest/80 mb-1">今早寫下的新身分對照</p>
-        <p id="evening-identity-mirror" class="text-[1.05em] font-bold text-forest">（尚未在「早：重塑」填寫）</p>
-      </div>
-
-      <!-- 兩句核心宣言 -->
-      <div class="journal-card p-4 sm:p-5 space-y-5">
-        <div class="space-y-2">
-          <label class="block text-[0.95em] font-bold text-caramel">底線句：我不允許我的人生變成……</label>
-          <textarea id="evening-boundary" rows="3" placeholder="例如：一直活在滑別人的生活、卻從未開始自己的計畫……"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3.5 text-[0.98em] focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:bg-white transition resize-none"></textarea>
-        </div>
-
-        <div class="space-y-2">
-          <label class="block text-[0.95em] font-bold text-forest">方向句：我要往……去。</label>
-          <textarea id="evening-direction" rows="3" placeholder="例如：每天穩定輸出、身體健康且掌控時間的生活去。"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3.5 text-[0.98em] focus:outline-none focus:ring-2 focus:ring-forest/40 focus:bg-white transition resize-none"></textarea>
-        </div>
-
-        <button id="btn-save-history" type="button"
-          class="w-full py-3.5 rounded-xl bg-forest text-white font-bold text-[1.02em] shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
-          <span>💾</span> 保存今日重置紀錄
-        </button>
+        <div id="vision-gallery" class="grid grid-cols-2 gap-2"></div>
       </div>
     </section>
 
-    <!-- ==================== 4. 關：驗證（遊戲化執行） ==================== -->
-    <section id="tab-game" class="tab-panel hidden space-y-5">
-      <div class="flex items-end justify-between">
-        <div>
-          <h2 class="text-[1.25em] font-bold text-ink">關：驗證</h2>
-          <p class="text-[0.85em] text-muted mt-0.5">把改變當作一場遊戲，只看今天的小行動。</p>
-        </div>
-        <!-- 連續達成天數 Streak -->
-        <div class="px-3.5 py-2 rounded-2xl bg-caramel-light border border-caramel/25 text-center shrink-0">
-          <p class="text-[0.72em] text-caramel font-bold leading-none">連續達成</p>
-          <p class="text-[1.15em] font-bold text-caramel mt-0.5 leading-none"><span id="streak-count">0</span> 天</p>
-        </div>
-      </div>
-
-      <!-- 主線與魔王卡 -->
-      <div class="journal-card p-4 sm:p-5 space-y-4">
-        <div class="space-y-1.5">
-          <label class="flex items-center gap-1.5 text-[0.92em] font-bold text-forest">
-            <span>🗺️</span> 主線任務（1 年）
-          </label>
-          <input type="text" id="game-main-quest" placeholder="例如：建立個人品牌並累積 1,000 位真實讀者"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.95em] focus:outline-none focus:ring-2 focus:ring-forest/40 focus:bg-white transition" />
-        </div>
-
-        <div class="space-y-2.5 pt-2 border-t border-line">
-          <label class="flex items-center gap-1.5 text-[0.92em] font-bold text-caramel">
-            <span>👾</span> 魔王關卡（1 個月）
-          </label>
-          <input type="text" id="game-boss" placeholder="例如：本月發出 4 支短影音"
-            class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.95em] focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:bg-white transition" />
-          <div class="space-y-1">
-            <div class="flex justify-between text-[0.82em] font-medium text-muted">
-              <span>討伐進度</span>
-              <span id="boss-progress-val" class="text-caramel font-bold">0%</span>
-            </div>
-            <input type="range" id="game-boss-progress" min="0" max="100" step="5" value="0" class="journal-slider w-full" />
-          </div>
-        </div>
-      </div>
-
-      <!-- 每日任務（明天 2～3 件） -->
-      <div class="journal-card p-4 sm:p-5 space-y-4">
+    <!-- 晝：校準 -->
+    <section id="tab-day" class="tab-panel hidden space-y-4">
+      <div class="journal-card p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-[1em] font-bold text-ink flex items-center gap-1.5">
-            <span>⚔️</span> 每日任務（2～3 件）
-          </h3>
-          <span id="task-rate-badge" class="px-2.5 py-0.5 rounded-full bg-forest-light text-forest text-[0.78em] font-bold">完成率 0%</span>
+          <h2 class="text-[1.15em] font-bold text-ink">晝：校準（11:00 / 15:15 / 21:00）</h2>
+          <span id="checkin-progress" class="text-caramel font-bold text-[0.9em]">0 / 3</span>
         </div>
-
-        <div id="daily-tasks-list" class="space-y-2.5"></div>
-
-        <form id="form-add-task" class="flex gap-2">
-          <input type="text" id="input-new-task" placeholder="新增明天的一件微小行動……"
-            class="flex-1 rounded-xl border border-line bg-paper/60 px-3 py-2.5 text-[0.92em] focus:outline-none focus:ring-2 focus:ring-forest/40 focus:bg-white" />
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-forest text-white font-bold text-[0.9em] active:scale-95 transition shrink-0">
-            新增
-          </button>
-        </form>
-      </div>
-
-      <!-- 遊戲規則（不可犧牲的底線） -->
-      <div class="journal-card p-4 sm:p-5 space-y-3.5">
-        <h3 class="text-[1em] font-bold text-ink flex items-center gap-1.5">
-          <span>🛡️</span> 遊戲規則（不可犧牲的底線）
-        </h3>
-        <div id="rules-list" class="flex flex-wrap gap-2"></div>
-        <form id="form-add-rule" class="flex gap-2">
-          <input type="text" id="input-new-rule" placeholder="例如：睡眠滿 7 小時、陪家人"
-            class="flex-1 rounded-xl border border-line bg-paper/60 px-3 py-2.5 text-[0.92em] focus:outline-none focus:ring-2 focus:ring-caramel/40 focus:bg-white" />
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-caramel text-white font-bold text-[0.9em] active:scale-95 transition shrink-0">
-            新增
-          </button>
-        </form>
+        <div id="checkins-container" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- ==================== 5. 歷史紀錄檢視頁 ==================== -->
-    <section id="tab-history" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-[1.25em] font-bold text-ink">歷史紀錄</h2>
-          <p class="text-[0.85em] text-muted mt-0.5">回顧每一次自我校準的軌跡。</p>
-        </div>
-        <button id="btn-back-from-history" type="button" class="px-3.5 py-2 rounded-xl border border-line bg-card text-[0.85em] font-bold text-ink active:scale-95 transition">
-          返回手札
-        </button>
+    <!-- 晚：宣言與錯誤精煉 -->
+    <section id="tab-evening" class="tab-panel hidden space-y-4">
+      <div class="journal-card p-4 space-y-3">
+        <h2 class="text-[1.15em] font-bold text-ink">晚課：宣言、接納與暗示</h2>
+        <textarea id="evening-boundary" rows="2" placeholder="我不允許我的人生變成……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
+        <textarea id="evening-direction" rows="2" placeholder="我要往……去。" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
+        <textarea id="evening-acceptance" rows="2" placeholder="自我接納：今天做得不夠好但願意原諒自己的地方……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
+        <textarea id="evening-suggestion" rows="2" placeholder="睡前暗示：給明天自己的一句穩定暗示……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
+        <button id="btn-save-history" type="button" class="w-full py-3 rounded-xl bg-forest text-white font-bold">保存今日重置紀錄</button>
       </div>
 
-      <div id="history-list" class="space-y-3.5"></div>
+      <div class="journal-card p-4 space-y-3">
+        <h3 class="text-[1.05em] font-bold text-caramel">錯誤精煉：下次我可以怎麼做</h3>
+        <textarea id="error-raw" rows="2" placeholder="描述今天搞砸或遺憾的事……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
+        <button id="btn-refine-error" type="button" class="px-4 py-2 rounded-xl bg-caramel text-white text-[0.88em] font-bold">AI 精煉為三欄卡片</button>
+        <div id="error-cards" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 關：驗證與 AI 三大分類 -->
+    <section id="tab-game" class="tab-panel hidden space-y-4">
+      <div class="journal-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[1.15em] font-bold text-ink">關：驗證（加權完成率）</h2>
+          <span id="task-rate-badge" class="px-2.5 py-0.5 rounded-full bg-forest-light text-forest text-[0.8em] font-bold">0%</span>
+        </div>
+        <div id="tasks-list" class="space-y-2"></div>
+        <form id="form-add-task" class="flex gap-2">
+          <input id="input-task" type="text" placeholder="新增今日任務……" class="flex-1 rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.9em]" />
+          <select id="input-weight" class="rounded-xl border border-line bg-paper/60 px-2 py-2 text-[0.85em]">
+            <option value="1">權重 1</option>
+            <option value="2" selected>權重 2</option>
+            <option value="3">權重 3</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold text-[0.88em]">新增</button>
+        </form>
+      </div>
+
+      <div class="journal-card p-4 space-y-3">
+        <h3 class="text-[1.05em] font-bold text-forest">＋ 隨時捕捉（AI 自動歸類三大區）</h3>
+        <textarea id="capture-text" rows="2" placeholder="念頭、想法、事件……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.9em]"></textarea>
+        <input id="capture-url" type="url" placeholder="網頁連結（選填）" class="w-full rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.88em]" />
+        <div class="flex items-center gap-2">
+          <input id="capture-media" type="file" accept="image/*,video/*" class="text-[0.8em]" />
+          <button id="btn-capture-ai" type="button" class="px-4 py-2 rounded-xl bg-forest text-white text-[0.85em] font-bold shrink-0">分析並歸類</button>
+        </div>
+        <div class="grid gap-3 pt-2">
+          <div><p class="text-[0.82em] font-bold text-caramel">念頭行為整流區</p><div id="bucket-rectify" class="space-y-1.5 text-[0.85em]"></div></div>
+          <div><p class="text-[0.82em] font-bold text-forest">生命歷程濃縮盒</p><div id="bucket-capsule" class="space-y-1.5 text-[0.85em]"></div></div>
+          <div><p class="text-[0.82em] font-bold text-ink">人生提醒金句庫</p><div id="bucket-quotes" class="space-y-1.5 text-[0.85em]"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 歷史 -->
+    <section id="tab-history" class="tab-panel hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[1.15em] font-bold text-ink">歷史紀錄</h2>
+        <button id="btn-back-history" type="button" class="px-3 py-1.5 rounded-xl border border-line bg-card text-[0.85em] font-bold">返回</button>
+      </div>
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="tab-settings" class="tab-panel hidden space-y-3">
+      <div class="journal-card p-4 space-y-3">
+        <h2 class="text-[1.15em] font-bold text-ink">雲端同步與加密設定</h2>
+        <input id="cfg-gas-url" type="url" placeholder="GAS Web App URL" class="w-full rounded-xl border border-line p-2.5 text-[0.88em]" />
+        <input id="cfg-token" type="password" placeholder="ACCESS_TOKEN（選填）" class="w-full rounded-xl border border-line p-2.5 text-[0.88em]" />
+        <input id="cfg-passphrase" type="password" placeholder="主密碼（啟用後存 Drive 前先 AES-GCM 加密）" class="w-full rounded-xl border border-line p-2.5 text-[0.88em]" />
+        <div class="flex gap-2">
+          <button id="btn-save-cfg" type="button" class="flex-1 py-2.5 rounded-xl bg-forest text-white font-bold">儲存並同步</button>
+          <button id="btn-back-settings" type="button" class="px-4 py-2.5 rounded-xl border border-line bg-card font-bold">返回</button>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- 底部固定導覽列（單手操作友善） -->
-  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-line px-2 py-2">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 border-t border-line px-2 py-2">
     <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
-      <button type="button" data-tab="morning" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition active:scale-95">
-        <span class="text-[1.2em] leading-none mb-1">🌅</span>
-        <span class="text-[0.75em] font-bold">早：重塑</span>
-      </button>
-      <button type="button" data-tab="day" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition active:scale-95">
-        <span class="text-[1.2em] leading-none mb-1">☀️</span>
-        <span class="text-[0.75em] font-bold">晝：校準</span>
-      </button>
-      <button type="button" data-tab="evening" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition active:scale-95">
-        <span class="text-[1.2em] leading-none mb-1">🌙</span>
-        <span class="text-[0.75em] font-bold">晚：宣言</span>
-      </button>
-      <button type="button" data-tab="game" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition active:scale-95">
-        <span class="text-[1.2em] leading-none mb-1">🎯</span>
-        <span class="text-[0.75em] font-bold">關：驗證</span>
-      </button>
+      <button type="button" data-tab="morning" class="nav-btn py-2 rounded-xl text-[0.78em] font-bold">🌅 早課</button>
+      <button type="button" data-tab="day" class="nav-btn py-2 rounded-xl text-[0.78em] font-bold">☀️ 校準</button>
+      <button type="button" data-tab="evening" class="nav-btn py-2 rounded-xl text-[0.78em] font-bold">🌙 晚課</button>
+      <button type="button" data-tab="game" class="nav-btn py-2 rounded-xl text-[0.78em] font-bold">🎯 驗證</button>
     </div>
   </nav>
 
   <script>
-    // ==================== 狀態與預設資料結構 ====================
-    const STORAGE_KEY = 'one_day_reset_journal_v1';
+    const STORAGE_KEY = 'reset_journal_v2_state';
+    const CFG_KEY = 'reset_journal_v2_cfg';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwRrK0wKkxc5exgqG-RL2WQAi3Gv7n8i0PNF7_93qVy2d9v_ZTcOg5XJgNH-MxdLYFG/exec';
 
-    function getTodayString() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     }
 
-    function formatDisplayDate(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const week = ['日', '一', '二', '三', '四', '五', '六'][dt.getDay()];
-      return `${y} 年 ${m} 月 ${d} 日（週${week}）`;
-    }
-
+    const defaultCfg = { gasUrl: DEFAULT_GAS_URL, token: '', passphrase: '' };
     const defaultState = {
       fontSize: 'lg',
       currentTab: 'morning',
       today: {
-        date: getTodayString(),
-        morning: {
-          q1: '',
-          q2: '',
-          q3: '',
-          q4: '',
-          vision: '',
-          identity: ''
-        },
+        date: todayStr(),
+        morning: { identity: '', visionText: '', visionImages: [] },
         checkins: [
-          { id: 0, time: '11:00', enabled: true, open: true, triggeredToday: false, q1: '', q2: '', direction: '', q4: '' },
-          { id: 1, time: '13:30', enabled: true, open: false, triggeredToday: false, q1: '', q2: '', direction: '', q4: '' },
-          { id: 2, time: '15:15', enabled: true, open: false, triggeredToday: false, q1: '', q2: '', direction: '', q4: '' },
-          { id: 3, time: '21:00', enabled: true, open: false, triggeredToday: false, q1: '', q2: '', direction: '', q4: '' }
+          { time: '11:00', evade: '', direction: '', aliveMoment: '' },
+          { time: '15:15', evade: '', direction: '', aliveMoment: '' },
+          { time: '21:00', evade: '', direction: '', aliveMoment: '' }
         ],
-        evening: {
-          boundary: '',
-          direction: ''
-        }
+        evening: { boundary: '', direction: '', acceptance: '', suggestion: '' }
       },
-      game: {
-        mainQuest: '',
-        boss: '',
-        bossProgress: 0,
-        rules: ['睡眠滿 7 小時', '陪家人'],
-        tasks: [
-          { id: 't1', text: '拍 1 支 1 分鐘的測試短片', done: false }
-        ],
-        streak: 0,
-        lastStreakDate: ''
-      },
+      tasks: [{ id: 't1', text: '完成今日核心行動', weight: 2, done: false }],
+      errors: [],
+      buckets: { thought_rectification: [], life_capsule: [], wisdom_quotes: [] },
       history: []
     };
 
-    let state = loadState();
-    let toastTimer = null;
+    let cfg = { ...defaultCfg, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') };
+    let state = loadLocal();
+    let prevTab = 'morning';
 
-    function loadState() {
+    function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        // 確保日期跨日後重設 triggeredToday
-        if (parsed.today && parsed.today.date !== getTodayString()) {
-          parsed.today.date = getTodayString();
-          if (Array.isArray(parsed.today.checkins)) {
-            parsed.today.checkins.forEach(c => { c.triggeredToday = false; });
-          }
+        const p = JSON.parse(raw);
+        const merged = { ...structuredClone(defaultState), ...p };
+        if (merged.today.date !== todayStr()) merged.today.date = todayStr();
+        return merged;
+      } catch { return structuredClone(defaultState); }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function setSyncStatus(text) {
+      document.getElementById('sync-status').textContent = text;
+    }
+
+    // AES-GCM 主密碼加密（Web Crypto）
+    async function deriveKey(passphrase, salt) {
+      const enc = new TextEncoder();
+      const base = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+      );
+    }
+    async function encryptState(obj, passphrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(passphrase, salt);
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+      return {
+        encrypted: true,
+        salt: btoa(String.fromCharCode(...salt)),
+        iv: btoa(String.fromCharCode(...iv)),
+        cipher: btoa(String.fromCharCode(...new Uint8Array(cipher)))
+      };
+    }
+    async function decryptState(payload, passphrase) {
+      const salt = Uint8Array.from(atob(payload.salt), c => c.charCodeAt(0));
+      const iv = Uint8Array.from(atob(payload.iv), c => c.charCodeAt(0));
+      const data = Uint8Array.from(atob(payload.cipher), c => c.charCodeAt(0));
+      const key = await deriveKey(passphrase, salt);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function callGas(body) {
+      if (!cfg.gasUrl) throw new Error('尚未設定 GAS Web App URL');
+      const res = await fetch(cfg.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...body, token: cfg.token || '' })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'GAS 請求失敗');
+      return json.data;
+    }
+
+    async function syncPush() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!cfg.gasUrl) return;
+      try {
+        setSyncStatus('↻ 同步中...');
+        const payload = cfg.passphrase ? await encryptState(state, cfg.passphrase) : { encrypted: false, ...state };
+        await callGas({ action: 'saveState', state: payload });
+        setSyncStatus('● 已同步雲端');
+      } catch (e) {
+        setSyncStatus('! 僅存本機');
+      }
+    }
+
+    async function syncPull() {
+      if (!cfg.gasUrl) return;
+      try {
+        setSyncStatus('↻ 讀取雲端...');
+        const doc = await callGas({ action: 'loadState' });
+        const remote = doc && doc.state;
+        if (remote && Object.keys(remote).length) {
+          state = remote.encrypted && cfg.passphrase ? await decryptState(remote, cfg.passphrase) : { ...defaultState, ...remote };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
         }
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          today: { ...structuredClone(defaultState.today), ...(parsed.today || {}) },
-          game: { ...structuredClone(defaultState.game), ...(parsed.game || {}) },
-          history: Array.isArray(parsed.history) ? parsed.history : []
-        };
+        setSyncStatus('● 已同步雲端');
       } catch (e) {
-        return structuredClone(defaultState);
+        setSyncStatus('! 離線快取');
       }
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        const el = document.getElementById('save-status');
-        el.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-emerald-600"></span> 已自動儲存';
-      } catch (e) {
-        showToast('儲存空間已滿或無法寫入');
-      }
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
-    }
-
-    // ==================== 音效提醒（Tone.js） ====================
-    async function playGentleChime() {
-      try {
-        await Tone.start();
-        const synth = new Tone.Synth({
-          oscillator: { type: 'sine' },
-          envelope: { attack: 0.05, decay: 0.4, sustain: 0.1, release: 1.2 }
-        }).toDestination();
-        const now = Tone.now();
-        synth.triggerAttackRelease('C5', '0.3', now);
-        synth.triggerAttackRelease('G5', '0.5', now + 0.25);
-      } catch (e) {
-        // 若瀏覽器阻擋自動播放則略過
-      }
-    }
-
-    // ==================== 字體切換與分頁切換 ====================
-    function applyFontSize(size) {
-      state.fontSize = size;
-      document.body.classList.remove('font-sm', 'font-md', 'font-lg');
-      document.body.classList.add(`font-${size}`);
-      document.querySelectorAll('.font-btn').forEach(btn => {
-        const active = btn.dataset.font === size;
-        btn.classList.toggle('bg-forest', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('text-muted', !active);
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
       });
-      saveState();
     }
 
-    let lastActiveTab = 'morning';
-    function switchTab(tabName) {
-      if (tabName !== 'history') {
-        lastActiveTab = tabName;
-        state.currentTab = tabName;
-      }
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-      });
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.classList.toggle('bg-forest-light', active);
-        btn.classList.toggle('text-forest', active);
-        btn.classList.toggle('text-muted', !active);
-      });
-
-      // 切換到晚間宣言時同步早上寫的身分
-      if (tabName === 'evening') {
-        const idText = state.today.morning.identity.trim();
-        document.getElementById('evening-identity-mirror').textContent =
-          idText ? `「我是那種 ${idText} 的人」` : '（尚未在「早：重塑」填寫）';
-      }
-
-      if (tabName === 'history') {
-        renderHistory();
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      saveState();
-    }
-
-    // ==================== 渲染：晝間校準 ====================
-    function isCheckinCompleted(c) {
-      return Boolean(c.q1.trim() || c.q2.trim() || c.direction || c.q4.trim());
-    }
-
-    function renderCheckins() {
-      const container = document.getElementById('checkins-container');
-      container.innerHTML = '';
-
-      let doneCount = 0;
-      state.today.checkins.forEach((c, idx) => {
-        const completed = isCheckinCompleted(c);
-        if (completed) doneCount++;
-
-        const card = document.createElement('div');
-        card.className = `journal-card overflow-hidden transition ${completed ? 'border-forest/40' : ''}`;
-
-        card.innerHTML = `
-          <div class="p-4 flex items-center justify-between gap-2 bg-card">
-            <div class="flex items-center gap-3 flex-1 min-w-0">
-              <button type="button" data-action="toggle-open" data-idx="${idx}"
-                class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 ${completed ? 'bg-forest text-white' : 'bg-paper text-muted border border-line'}">
-                ${completed ? '✓' : idx + 1}
-              </button>
-              <input type="time" data-action="change-time" data-idx="${idx}" value="${c.time}"
-                class="font-bold text-[1.05em] text-ink bg-paper/70 border border-line rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-forest/40" />
-              <button type="button" data-action="toggle-open" data-idx="${idx}" class="text-[0.82em] text-muted font-medium truncate">
-                ${c.open ? '收合 ▲' : '展開校準 ▼'}
-              </button>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer shrink-0" title="啟用此時段提醒">
-              <input type="checkbox" data-action="toggle-enable" data-idx="${idx}" ${c.enabled ? 'checked' : ''} class="sr-only peer" />
-              <div class="w-11 h-6 bg-line rounded-full peer peer-checked:bg-forest after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
-            </label>
-          </div>
-
-          <div class="${c.open ? 'block' : 'hidden'} px-4 pb-4 pt-2 border-t border-line bg-paper/40 space-y-3.5">
-            <div class="space-y-1">
-              <label class="block text-[0.85em] font-medium text-ink">1. 我現在做的事是在逃避什麼？</label>
-              <input type="text" data-action="edit-field" data-field="q1" data-idx="${idx}" value="${escapeHtml(c.q1)}" placeholder="誠實寫下……"
-                class="w-full rounded-xl border border-line bg-white p-2.5 text-[0.92em] focus:outline-none focus:ring-2 focus:ring-forest/40" />
-            </div>
-
-            <div class="space-y-1">
-              <label class="block text-[0.85em] font-medium text-ink">2. 若拍下過去兩小時，旁人會覺得我想過什麼人生？</label>
-              <input type="text" data-action="edit-field" data-field="q2" data-idx="${idx}" value="${escapeHtml(c.q2)}" placeholder="用第三人稱觀察自己……"
-                class="w-full rounded-xl border border-line bg-white p-2.5 text-[0.92em] focus:outline-none focus:ring-2 focus:ring-forest/40" />
-            </div>
-
-            <div class="space-y-1.5">
-              <label class="block text-[0.85em] font-medium text-ink">3. 此刻是往討厭的人生走，還是往想要的人生走？</label>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-action="set-dir" data-dir="avoid" data-idx="${idx}"
-                  class="py-2.5 rounded-xl text-[0.9em] font-bold border transition active:scale-95 ${c.direction === 'avoid' ? 'bg-caramel text-white border-caramel shadow-sm' : 'bg-white text-caramel border-caramel/30'}">
-                  往討厭走
-                </button>
-                <button type="button" data-action="set-dir" data-dir="want" data-idx="${idx}"
-                  class="py-2.5 rounded-xl text-[0.9em] font-bold border transition active:scale-95 ${c.direction === 'want' ? 'bg-forest text-white border-forest shadow-sm' : 'bg-white text-forest border-forest/30'}">
-                  往想要走
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-1">
-              <label class="block text-[0.85em] font-medium text-ink">4. 今天哪一刻最有「活著」的感覺？</label>
-              <input type="text" data-action="edit-field" data-field="q4" data-idx="${idx}" value="${escapeHtml(c.q4)}" placeholder="記下那個微小的光亮時刻……"
-                class="w-full rounded-xl border border-line bg-white p-2.5 text-[0.92em] focus:outline-none focus:ring-2 focus:ring-forest/40" />
-            </div>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-
-      document.getElementById('checkin-progress-text').textContent = `${doneCount} / 4`;
-      document.getElementById('checkin-progress-bar').style.width = `${(doneCount / 4) * 100}%`;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    // ==================== 渲染：關：驗證（任務與規則） ====================
-    function getTaskCompletionRate() {
-      const total = state.game.tasks.length;
-      if (total === 0) return 0;
-      const done = state.game.tasks.filter(t => t.done).length;
+    function getWeightedRate() {
+      const total = state.tasks.reduce((s, t) => s + Number(t.weight || 1), 0);
+      if (!total) return 0;
+      const done = state.tasks.filter(t => t.done).reduce((s, t) => s + Number(t.weight || 1), 0);
       return Math.round((done / total) * 100);
     }
 
-    function updateStreakIfNeeded() {
-      const rate = getTaskCompletionRate();
-      const todayStr = getTodayString();
-      if (state.game.tasks.length > 0 && rate === 100 && state.game.lastStreakDate !== todayStr) {
-        state.game.streak += 1;
-        state.game.lastStreakDate = todayStr;
-        showToast('太棒了！今日任務全部達成 🎉');
-      }
-      document.getElementById('streak-count').textContent = state.game.streak;
+    function switchTab(tab) {
+      if (tab !== 'history' && tab !== 'settings') { prevTab = tab; state.currentTab = tab; }
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('bg-forest-light', b.dataset.tab === tab));
     }
 
-    function renderTasks() {
-      const list = document.getElementById('daily-tasks-list');
-      list.innerHTML = '';
+    function renderAll() {
+      document.body.className = `font-${state.fontSize || 'lg'} min-h-screen flex flex-col`;
+      document.getElementById('morning-identity').value = state.today.morning.identity || '';
+      document.getElementById('morning-vision-text').value = state.today.morning.visionText || '';
+      document.getElementById('vision-gallery').innerHTML = (state.today.morning.visionImages || []).map(img =>
+        `<a href="${img.viewUrl}" target="_blank" class="block rounded-xl overflow-hidden border border-line bg-paper p-2 text-[0.78em] truncate">${img.name}</a>`
+      ).join('');
 
-      if (state.game.tasks.length === 0) {
-        list.innerHTML = '<p class="text-[0.88em] text-muted py-2 text-center">尚無每日任務，新增 2～3 件明天能開始的小行動吧。</p>';
-      } else {
-        state.game.tasks.forEach(task => {
-          const row = document.createElement('div');
-          row.className = `flex items-center gap-3 p-3 rounded-xl border transition ${task.done ? 'bg-forest-light/60 border-forest/20' : 'bg-paper/60 border-line'}`;
-          row.innerHTML = `
-            <button type="button" data-task-toggle="${task.id}"
-              class="w-7 h-7 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${task.done ? 'bg-forest border-forest text-white animate-pop' : 'bg-white border-line text-transparent'}">
-              ✓
-            </button>
-            <span class="flex-1 text-[0.95em] break-words ${task.done ? 'line-through text-muted' : 'text-ink font-medium'}">${escapeHtml(task.text)}</span>
-            <button type="button" data-task-del="${task.id}" class="text-muted hover:text-caramel px-2 py-1 text-[0.9em]" title="刪除任務">✕</button>
-          `;
-          list.appendChild(row);
-        });
-      }
+      const cc = document.getElementById('checkins-container');
+      let done = 0;
+      cc.innerHTML = state.today.checkins.map((c, i) => {
+        if (c.evade || c.direction || c.aliveMoment) done++;
+        return `
+          <div class="rounded-xl border border-line bg-paper/50 p-3 space-y-2">
+            <div class="font-bold text-forest text-[0.9em]">${c.time} 校準</div>
+            <input data-ci="${i}" data-f="evade" value="${c.evade || ''}" placeholder="我現在在逃避什麼？" class="ci-input w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[0.88em]" />
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-ci="${i}" data-dir="want" class="ci-dir py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='want'?'bg-forest text-white':'bg-white text-forest'}">往想要走</button>
+              <button type="button" data-ci="${i}" data-dir="avoid" class="ci-dir py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='avoid'?'bg-caramel text-white':'bg-white text-caramel'}">往討厭走</button>
+            </div>
+            <input data-ci="${i}" data-f="aliveMoment" value="${c.aliveMoment || ''}" placeholder="剛過去時段哪一刻有活著的感覺？" class="ci-input w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[0.88em]" />
+          </div>`;
+      }).join('');
+      document.getElementById('checkin-progress').textContent = `${done} / 3`;
 
-      const rate = getTaskCompletionRate();
-      document.getElementById('task-rate-badge').textContent = `完成率 ${rate}%`;
-      document.getElementById('streak-count').textContent = state.game.streak;
+      document.getElementById('evening-boundary').value = state.today.evening.boundary || '';
+      document.getElementById('evening-direction').value = state.today.evening.direction || '';
+      document.getElementById('evening-acceptance').value = state.today.evening.acceptance || '';
+      document.getElementById('evening-suggestion').value = state.today.evening.suggestion || '';
+
+      document.getElementById('error-cards').innerHTML = (state.errors || []).map(e =>
+        `<div class="rounded-xl border border-line bg-paper/60 p-3 text-[0.86em] space-y-1">
+          <p><b>場景：</b>${e.scene || ''}</p>
+          <p><b>應對：</b>${e.response || ''}</p>
+          <p><b>核心：</b>${e.keyPrinciple || ''}</p>
+        </div>`
+      ).join('');
+
+      document.getElementById('tasks-list').innerHTML = state.tasks.map(t =>
+        `<div class="flex items-center gap-2 p-2.5 rounded-xl border border-line bg-paper/50">
+          <input type="checkbox" data-tid="${t.id}" class="task-chk w-5 h-5" ${t.done ? 'checked' : ''} />
+          <span class="flex-1 ${t.done ? 'line-through text-muted' : ''}">${t.text}</span>
+          <span class="text-[0.75em] px-2 py-0.5 rounded-full bg-caramel-light text-caramel font-bold">權重 ${t.weight || 1}</span>
+        </div>`
+      ).join('');
+      document.getElementById('task-rate-badge').textContent = `加權完成率 ${getWeightedRate()}%`;
+
+      const renderBucket = (id, arr) => {
+        document.getElementById(id).innerHTML = (arr || []).map(x =>
+          `<div class="rounded-lg border border-line bg-white p-2"><b>${x.title || ''}</b>：${x.summary || ''}</div>`
+        ).join('');
+      };
+      renderBucket('bucket-rectify', state.buckets.thought_rectification);
+      renderBucket('bucket-capsule', state.buckets.life_capsule);
+      renderBucket('bucket-quotes', state.buckets.wisdom_quotes);
+
+      document.getElementById('history-list').innerHTML = (state.history || []).map(h =>
+        `<div class="journal-card p-3.5 text-[0.88em] space-y-1">
+          <div class="font-bold text-forest">${h.date} · 完成率 ${h.rate}%</div>
+          <p><b>底線：</b>${h.boundary || ''}</p>
+          <p><b>方向：</b>${h.direction || ''}</p>
+        </div>`
+      ).join('');
     }
 
-    function renderRules() {
-      const list = document.getElementById('rules-list');
-      list.innerHTML = '';
-      state.game.rules.forEach((rule, idx) => {
-        const chip = document.createElement('span');
-        chip.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-caramel-light border border-caramel/25 text-caramel text-[0.88em] font-medium';
-        chip.innerHTML = `
-          <span>${escapeHtml(rule)}</span>
-          <button type="button" data-rule-del="${idx}" class="hover:text-ink font-bold ml-0.5">×</button>
-        `;
-        list.appendChild(chip);
-      });
-    }
-
-    // ==================== 渲染：歷史紀錄 ====================
-    function renderHistory() {
-      const list = document.getElementById('history-list');
-      list.innerHTML = '';
-
-      if (state.history.length === 0) {
-        list.innerHTML = `
-          <div class="journal-card p-6 text-center space-y-2">
-            <p class="text-[1.1em] font-bold text-ink">目前還沒有保存的紀錄</p>
-            <p class="text-[0.88em] text-muted">完成晚上的「宣言」後，點擊「保存今日重置紀錄」即可留存。</p>
-          </div>
-        `;
-        return;
-      }
-
-      state.history.forEach((item, idx) => {
-        const card = document.createElement('div');
-        card.className = 'journal-card p-4 space-y-3';
-        const wantCount = item.wantCount || 0;
-        const avoidCount = item.avoidCount || 0;
-        card.innerHTML = `
-          <div class="flex items-center justify-between border-b border-line pb-2">
-            <span class="font-bold text-forest text-[0.98em]">${escapeHtml(formatDisplayDate(item.date))}</span>
-            <button type="button" data-history-del="${idx}" class="text-[0.8em] text-muted hover:text-caramel px-2 py-1 rounded-lg bg-paper">刪除</button>
-          </div>
-          ${item.identity ? `<p class="text-[0.88em] text-forest font-bold">新身分：${escapeHtml(item.identity)}</p>` : ''}
-          <div class="space-y-1.5 text-[0.9em]">
-            <p><span class="font-bold text-caramel">底線：</span>${escapeHtml(item.boundary || '未填寫')}</p>
-            <p><span class="font-bold text-forest">方向：</span>${escapeHtml(item.direction || '未填寫')}</p>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1 text-[0.78em] font-bold">
-            <span class="px-2.5 py-1 rounded-full bg-forest-light text-forest">往想要走：${wantCount} 次</span>
-            <span class="px-2.5 py-1 rounded-full bg-caramel-light text-caramel">往討厭走：${avoidCount} 次</span>
-            <span class="px-2.5 py-1 rounded-full bg-paper text-ink border border-line">任務完成率：${item.taskRate ?? 0}%</span>
-          </div>
-        `;
-        list.appendChild(card);
-      });
-    }
-
-    // ==================== 鬧鐘背景檢查 ====================
-    function updateNotifyButtonUI() {
-      const textEl = document.getElementById('notify-btn-text');
-      if (!('Notification' in window)) {
-        textEl.textContent = '此瀏覽器不支援系統通知（將使用網頁內提醒）';
-      } else if (Notification.permission === 'granted') {
-        textEl.textContent = '系統通知提醒已開啟 ✓';
-      } else if (Notification.permission === 'denied') {
-        textEl.textContent = '系統通知已被封鎖（將使用網頁內提醒）';
-      } else {
-        textEl.textContent = '開啟瀏覽器通知提醒';
-      }
-    }
-
-    function checkAlarms() {
-      const now = new Date();
-      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      state.today.checkins.forEach(c => {
-        if (c.enabled && c.time === hhmm && !c.triggeredToday) {
-          c.triggeredToday = true;
-          saveState();
-
-          // 網頁內提醒卡片
-          document.getElementById('alarm-banner-text').textContent =
-            `${c.time} 校準提醒：此刻的你，正在往想要的人生走嗎？`;
-          document.getElementById('alarm-banner').classList.remove('hidden');
-          playGentleChime();
-
-          // 若支援且允許系統通知，同步發送
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('一日重置手札 · 晝間校準', {
-              body: `${c.time} 停下來一分鐘：你現在做的事是在逃避什麼？`
-            });
-          }
-        }
-      });
-    }
-
-    // ==================== 事件綁定 ====================
     function init() {
-      document.getElementById('today-date').textContent = formatDisplayDate(getTodayString());
-      applyFontSize(state.fontSize || 'lg');
-      switchTab(state.currentTab || 'morning');
+      document.getElementById('today-date').textContent = todayStr();
+      document.getElementById('cfg-gas-url').value = cfg.gasUrl || '';
+      document.getElementById('cfg-token').value = cfg.token || '';
+      document.getElementById('cfg-passphrase').value = cfg.passphrase || '';
 
-      // 綁定早間輸入框
-      document.querySelectorAll('[data-morning]').forEach(el => {
-        const key = el.dataset.morning;
-        el.value = state.today.morning[key] || '';
-        el.addEventListener('input', () => {
-          state.today.morning[key] = el.value;
-          saveState();
-        });
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('.font-btn').forEach(b => b.addEventListener('click', () => { state.fontSize = b.dataset.font; renderAll(); syncPush(); }));
+
+      document.getElementById('morning-identity').addEventListener('input', e => { state.today.morning.identity = e.target.value; syncPush(); });
+      document.getElementById('morning-vision-text').addEventListener('input', e => { state.today.morning.visionText = e.target.value; syncPush(); });
+
+      document.getElementById('btn-upload-vision').addEventListener('click', async () => {
+        const f = document.getElementById('vision-image-input').files[0];
+        if (!f) return toast('請先選取圖片');
+        const b64 = await fileToBase64(f);
+        const info = await callGas({ action: 'uploadMedia', fileName: f.name, mimeType: f.type, base64Data: b64 });
+        state.today.morning.visionImages.push(info);
+        renderAll(); await syncPush(); toast('願景圖已上傳至 Drive');
       });
 
-      // 綁定晚間宣言輸入框
-      const evBoundary = document.getElementById('evening-boundary');
-      const evDirection = document.getElementById('evening-direction');
-      evBoundary.value = state.today.evening.boundary || '';
-      evDirection.value = state.today.evening.direction || '';
-      evBoundary.addEventListener('input', () => {
-        state.today.evening.boundary = evBoundary.value;
-        saveState();
+      document.getElementById('checkins-container').addEventListener('input', e => {
+        if (!e.target.classList.contains('ci-input')) return;
+        state.today.checkins[Number(e.target.dataset.ci)][e.target.dataset.f] = e.target.value;
+        syncPush();
       });
-      evDirection.addEventListener('input', () => {
-        state.today.evening.direction = evDirection.value;
-        saveState();
+      document.getElementById('checkins-container').addEventListener('click', e => {
+        const btn = e.target.closest('.ci-dir');
+        if (!btn) return;
+        state.today.checkins[Number(btn.dataset.ci)].direction = btn.dataset.dir;
+        renderAll(); syncPush();
       });
 
-      // 保存今日紀錄至歷史
-      document.getElementById('btn-save-history').addEventListener('click', () => {
-        const wantCount = state.today.checkins.filter(c => c.direction === 'want').length;
-        const avoidCount = state.today.checkins.filter(c => c.direction === 'avoid').length;
-        const record = {
-          date: getTodayString(),
-          identity: state.today.morning.identity.trim(),
-          boundary: state.today.evening.boundary.trim(),
-          direction: state.today.evening.direction.trim(),
-          wantCount,
-          avoidCount,
-          taskRate: getTaskCompletionRate()
+      ['boundary','direction','acceptance','suggestion'].forEach(k => {
+        document.getElementById(`evening-${k}`).addEventListener('input', e => { state.today.evening[k] = e.target.value; syncPush(); });
+      });
+
+      document.getElementById('btn-save-history').addEventListener('click', async () => {
+        const rec = { date: todayStr(), boundary: state.today.evening.boundary, direction: state.today.evening.direction, rate: getWeightedRate() };
+        const idx = state.history.findIndex(h => h.date === rec.date);
+        if (idx >= 0) state.history[idx] = rec; else state.history.unshift(rec);
+        renderAll(); await syncPush(); toast('已保存今日紀錄');
+      });
+
+      document.getElementById('btn-refine-error').addEventListener('click', async () => {
+        const raw = document.getElementById('error-raw').value.trim();
+        if (!raw) return toast('請先輸入錯誤內容');
+        const res = await callGas({ action: 'analyzeEntry', payload: { mode: 'refine_error', text: raw } });
+        state.errors.unshift(res);
+        if (res.quoteCandidate) state.buckets.wisdom_quotes.unshift({ title: '金句', summary: res.quoteCandidate });
+        document.getElementById('error-raw').value = '';
+        renderAll(); await syncPush(); toast('已精煉錯誤卡片');
+      });
+
+      document.getElementById('form-add-task').addEventListener('submit', async e => {
+        e.preventDefault();
+        const text = document.getElementById('input-task').value.trim();
+        const weight = Number(document.getElementById('input-weight').value || 1);
+        if (!text) return;
+        state.tasks.push({ id: 't_' + Date.now(), text, weight, done: false });
+        document.getElementById('input-task').value = '';
+        renderAll(); await syncPush();
+      });
+
+      document.getElementById('tasks-list').addEventListener('change', async e => {
+        if (!e.target.classList.contains('task-chk')) return;
+        const t = state.tasks.find(x => x.id === e.target.dataset.tid);
+        if (t) { t.done = e.target.checked; renderAll(); await syncPush(); }
+      });
+
+      document.getElementById('btn-capture-ai').addEventListener('click', async () => {
+        const text = document.getElementById('capture-text').value.trim();
+        const url = document.getElementById('capture-url').value.trim();
+        const file = document.getElementById('capture-media').files[0];
+        let mediaBase64 = '', mediaMimeType = '';
+        if (file) { mediaBase64 = await fileToBase64(file); mediaMimeType = file.type; }
+        if (!text && !url && !mediaBase64) return toast('請輸入內容或媒體');
+        const res = await callGas({ action: 'analyzeEntry', payload: { mode: 'classify', text, url, mediaBase64, mediaMimeType } });
+        const cat = state.buckets[res.category] ? res.category : 'life_capsule';
+        state.buckets[cat].unshift(res);
+        document.getElementById('capture-text').value = '';
+        document.getElementById('capture-url').value = '';
+        renderAll(); await syncPush(); toast('AI 已完成分類');
+      });
+
+      document.getElementById('btn-sync').addEventListener('click', async () => { await syncPull(); await syncPush(); toast('同步完成'); });
+      document.getElementById('btn-history').addEventListener('click', () => switchTab('history'));
+      document.getElementById('btn-back-history').addEventListener('click', () => switchTab(prevTab));
+      document.getElementById('btn-settings').addEventListener('click', () => switchTab('settings'));
+      document.getElementById('btn-back-settings').addEventListener('click', () => switchTab(prevTab));
+      document.getElementById('btn-save-cfg').addEventListener('click', async () => {
+        cfg = {
+          gasUrl: document.getElementById('cfg-gas-url').value.trim(),
+          token: document.getElementById('cfg-token').value.trim(),
+          passphrase: document.getElementById('cfg-passphrase').value
         };
-        const existingIdx = state.history.findIndex(h => h.date === record.date);
-        if (existingIdx >= 0) {
-          state.history[existingIdx] = record;
-        } else {
-          state.history.unshift(record);
-        }
-        saveState();
-        showToast('已保存今日重置紀錄 ✨');
+        localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+        await syncPull(); await syncPush(); switchTab(prevTab); toast('設定已儲存');
       });
 
-      // 綁定遊戲化輸入
-      const mainQuestEl = document.getElementById('game-main-quest');
-      const bossEl = document.getElementById('game-boss');
-      const bossProgEl = document.getElementById('game-boss-progress');
-      const bossProgVal = document.getElementById('boss-progress-val');
-
-      mainQuestEl.value = state.game.mainQuest || '';
-      bossEl.value = state.game.boss || '';
-      bossProgEl.value = state.game.bossProgress || 0;
-      bossProgVal.textContent = `${state.game.bossProgress || 0}%`;
-
-      mainQuestEl.addEventListener('input', () => {
-        state.game.mainQuest = mainQuestEl.value;
-        saveState();
-      });
-      bossEl.addEventListener('input', () => {
-        state.game.boss = bossEl.value;
-        saveState();
-      });
-      bossProgEl.addEventListener('input', () => {
-        state.game.bossProgress = Number(bossProgEl.value);
-        bossProgVal.textContent = `${state.game.bossProgress}%`;
-        saveState();
-      });
-
-      // 新增任務
-      document.getElementById('form-add-task').addEventListener('submit', e => {
-        e.preventDefault();
-        const input = document.getElementById('input-new-task');
-        const text = input.value.trim();
-        if (!text) return;
-        state.game.tasks.push({ id: `t_${Date.now()}`, text, done: false });
-        input.value = '';
-        saveState();
-        renderTasks();
-      });
-
-      // 勾選/刪除任務
-      document.getElementById('daily-tasks-list').addEventListener('click', e => {
-        const toggleId = e.target.closest('[data-task-toggle]')?.dataset.taskToggle;
-        const delId = e.target.closest('[data-task-del]')?.dataset.taskDel;
-        if (toggleId) {
-          const task = state.game.tasks.find(t => t.id === toggleId);
-          if (task) {
-            task.done = !task.done;
-            saveState();
-            updateStreakIfNeeded();
-            renderTasks();
-          }
-        } else if (delId) {
-          state.game.tasks = state.game.tasks.filter(t => t.id !== delId);
-          saveState();
-          renderTasks();
-        }
-      });
-
-      // 新增/刪除遊戲規則
-      document.getElementById('form-add-rule').addEventListener('submit', e => {
-        e.preventDefault();
-        const input = document.getElementById('input-new-rule');
-        const text = input.value.trim();
-        if (!text) return;
-        state.game.rules.push(text);
-        input.value = '';
-        saveState();
-        renderRules();
-      });
-
-      document.getElementById('rules-list').addEventListener('click', e => {
-        const idx = e.target.closest('[data-rule-del]')?.dataset.ruleDel;
-        if (idx !== undefined) {
-          state.game.rules.splice(Number(idx), 1);
-          saveState();
-          renderRules();
-        }
-      });
-
-      // 晝間校準動態事件
-      const checkinsContainer = document.getElementById('checkins-container');
-      checkinsContainer.addEventListener('click', e => {
-        const target = e.target.closest('[data-action]');
-        if (!target) return;
-        const idx = Number(target.dataset.idx);
-        const action = target.dataset.action;
-
-        if (action === 'toggle-open') {
-          state.today.checkins[idx].open = !state.today.checkins[idx].open;
-          saveState();
-          renderCheckins();
-        } else if (action === 'set-dir') {
-          state.today.checkins[idx].direction = target.dataset.dir;
-          saveState();
-          renderCheckins();
-        }
-      });
-
-      checkinsContainer.addEventListener('change', e => {
-        const target = e.target;
-        const idx = Number(target.dataset.idx);
-        const action = target.dataset.action;
-
-        if (action === 'toggle-enable') {
-          state.today.checkins[idx].enabled = target.checked;
-          saveState();
-        } else if (action === 'change-time') {
-          state.today.checkins[idx].time = target.value;
-          state.today.checkins[idx].triggeredToday = false;
-          saveState();
-          showToast(`已更新提醒時間為 ${target.value}`);
-        }
-      });
-
-      checkinsContainer.addEventListener('input', e => {
-        const target = e.target;
-        if (target.dataset.action === 'edit-field') {
-          const idx = Number(target.dataset.idx);
-          const field = target.dataset.field;
-          state.today.checkins[idx][field] = target.value;
-          saveState();
-          // 更新進度條而不重新渲染整個 DOM 以保持輸入焦點
-          const doneCount = state.today.checkins.filter(isCheckinCompleted).length;
-          document.getElementById('checkin-progress-text').textContent = `${doneCount} / 4`;
-          document.getElementById('checkin-progress-bar').style.width = `${(doneCount / 4) * 100}%`;
-        }
-      });
-
-      // 字體按鈕
-      document.querySelectorAll('.font-btn').forEach(btn => {
-        btn.addEventListener('click', () => applyFontSize(btn.dataset.font));
-      });
-
-      // 底部導覽列
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      // 歷史紀錄切換與刪除
-      document.getElementById('btn-history').addEventListener('click', () => {
-        const historyVisible = !document.getElementById('tab-history').classList.contains('hidden');
-        switchTab(historyVisible ? lastActiveTab : 'history');
-      });
-      document.getElementById('btn-back-from-history').addEventListener('click', () => {
-        switchTab(lastActiveTab);
-      });
-      document.getElementById('history-list').addEventListener('click', e => {
-        const idx = e.target.closest('[data-history-del]')?.dataset.historyDel;
-        if (idx !== undefined) {
-          state.history.splice(Number(idx), 1);
-          saveState();
-          renderHistory();
-          showToast('已刪除該筆紀錄');
-        }
-      });
-
-      // 匯出 JSON 備份
-      document.getElementById('btn-export').addEventListener('click', () => {
-        try {
-          const dataStr = JSON.stringify(state, null, 2);
-          const blob = new Blob([dataStr], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `一日重置手札_備份_${getTodayString()}.json`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast('已下載 JSON 備份檔');
-        } catch (e) {
-          showToast('匯出失敗，請稍後再試');
-        }
-      });
-
-      // 通知權限按鈕
-      document.getElementById('btn-notify-perm').addEventListener('click', async () => {
-        if (!('Notification' in window)) {
-          showToast('此瀏覽器不支援系統通知，將使用網頁內提醒');
-          return;
-        }
-        const perm = await Notification.requestPermission();
-        updateNotifyButtonUI();
-        if (perm === 'granted') {
-          showToast('已開啟系統通知提醒 🔔');
-        } else {
-          showToast('未開啟系統通知，時間到時仍會有網頁內提醒');
-        }
-      });
-
-      // 鬧鐘提醒橫幅按鈕
-      document.getElementById('btn-dismiss-alarm').addEventListener('click', () => {
-        document.getElementById('alarm-banner').classList.add('hidden');
-      });
-      document.getElementById('btn-go-checkin').addEventListener('click', () => {
-        document.getElementById('alarm-banner').classList.add('hidden');
-        switchTab('day');
-      });
-
-      // 初次渲染
-      renderCheckins();
-      renderTasks();
-      renderRules();
-      updateNotifyButtonUI();
-
-      // 每 15 秒檢查一次鬧鐘時間
-      setInterval(checkAlarms, 15000);
+      renderAll();
+      switchTab(state.currentTab || 'morning');
+      syncPull();
     }
-
     window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
