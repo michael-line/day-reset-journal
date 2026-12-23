@@ -471,19 +471,33 @@
       });
 
       document.getElementById('btn-capture-ai').addEventListener('click', async () => {
-        const text = document.getElementById('capture-text').value.trim();
-        const url = document.getElementById('capture-url').value.trim();
-        const file = document.getElementById('capture-media').files[0];
-        let mediaBase64 = '', mediaMimeType = '';
-        if (file) { mediaBase64 = await fileToBase64(file); mediaMimeType = file.type; }
-        if (!text && !url && !mediaBase64) return toast('請輸入內容或媒體');
-        const res = await callGas({ action: 'analyzeEntry', payload: { mode: 'classify', text, url, mediaBase64, mediaMimeType } });
-        const cat = state.buckets[res.category] ? res.category : 'life_capsule';
-        state.buckets[cat].unshift(res);
-        document.getElementById('capture-text').value = '';
-        document.getElementById('capture-url').value = '';
-        renderAll(); await syncPush(); toast('AI 已完成分類');
-      });
+  const text = document.getElementById('capture-text').value.trim();
+  const url = document.getElementById('capture-url').value.trim();
+  const file = document.getElementById('capture-media').files[0];
+  let mediaBase64 = '', mediaMimeType = '';
+
+  try {
+    if (file) { mediaBase64 = await fileToBase64(file); mediaMimeType = file.type; }
+    if (!text && !url && !mediaBase64) return toast('請輸入內容或媒體');
+
+    const res = await callGas({ action: 'analyzeEntry', payload: { mode: 'classify', text, url, mediaBase64, mediaMimeType } });
+    const cat = state.buckets[res.category] ? res.category : 'life_capsule';
+    state.buckets[cat].unshift(res);
+    document.getElementById('capture-text').value = '';
+    document.getElementById('capture-url').value = '';
+    renderAll(); await syncPush(); toast('AI 已完成分類');
+  } catch (err) {
+    console.error('capture-ai failed:', err);
+    const fallbackText = text || url || file?.name || '媒體捕捉';
+    state.buckets.thought_rectification.unshift({
+      title: '本機保底暫存',
+      summary: fallbackText
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+    toast(`AI 未回應，已先存本機：${err?.message || err || '未知錯誤'}`);
+  }
+});
 
       document.getElementById('btn-sync').addEventListener('click', async () => { await syncPull(); await syncPush(); toast('同步完成'); });
       document.getElementById('btn-history').addEventListener('click', () => switchTab('history'));
