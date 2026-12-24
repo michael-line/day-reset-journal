@@ -189,7 +189,7 @@
   <script>
     const STORAGE_KEY = 'reset_journal_v2_state';
     const CFG_KEY = 'reset_journal_v2_cfg';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbywBwQbtXmsexQC_CFuGxubKCPWAGvUXrfg6CxZ4_NxaIiPEJG-YkKpe0tJOD0XXsxj/exec';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwRrK0wKkxc5exgqG-RL2WQAi3Gv7n8i0PNF7_93qVy2d9v_ZTcOg5XJgNH-MxdLYFG/exec';
     const BUCKET_KEYS = ['thought_rectification', 'life_capsule', 'wisdom_quotes'];
 
     function todayStr() {
@@ -223,6 +223,17 @@
     let syncTimer = null;
     let isAnalyzing = false;
 
+    function normalizeAttachment(att) {
+      if (!att || !att.viewUrl) return null;
+      return {
+        fileId: String(att.fileId || '').trim(),
+        name: String(att.name || '附件').trim(),
+        mimeType: String(att.mimeType || '').trim(),
+        folderPath: String(att.folderPath || '').trim(),
+        viewUrl: String(att.viewUrl || '').trim()
+      };
+    }
+
     function normalizeBuckets(rawBuckets) {
       const out = { thought_rectification: [], life_capsule: [], wisdom_quotes: [] };
       BUCKET_KEYS.forEach((key) => {
@@ -233,15 +244,8 @@
             id: item?.id || `b_${key}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
             title: String(item?.title || '未命名捕捉').trim(),
             summary: String(item?.summary || '').trim(),
-            sourceText: String(item?.sourceText || '').trim(),
-            sourceUrl: String(item?.sourceUrl || '').trim(),
-            media: item?.media && typeof item.media === 'object' ? {
-              fileId: String(item.media.fileId || ''),
-              name: String(item.media.name || ''),
-              mimeType: String(item.media.mimeType || ''),
-              viewUrl: String(item.media.viewUrl || '')
-            } : null,
-            isFallback: Boolean(item?.isFallback)
+            isFallback: Boolean(item?.isFallback),
+            attachment: normalizeAttachment(item?.attachment)
           };
           const fp = makeFingerprint(entry.title, entry.summary);
           if (!seen.has(fp)) {
@@ -415,17 +419,22 @@
       const cat = BUCKET_KEYS.includes(category) ? category : 'life_capsule';
       const title = String(entry?.title || '未命名捕捉').trim();
       const summary = String(entry?.summary || '').trim();
+      const attachment = normalizeAttachment(entry?.attachment);
       const fp = makeFingerprint(title, summary);
-      const exists = (state.buckets[cat] || []).some(x => makeFingerprint(x.title, x.summary) === fp);
-      if (exists) return false;
+      const existing = state.buckets[cat].find(x => makeFingerprint(x.title, x.summary) === fp);
+      if (existing) {
+        if (attachment && !existing.attachment) {
+          existing.attachment = attachment;
+          return true;
+        }
+        return false;
+      }
       state.buckets[cat].unshift({
         id: entry?.id || `b_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         title,
         summary,
-        sourceText: String(entry?.sourceText || '').trim(),
-        sourceUrl: String(entry?.sourceUrl || '').trim(),
-        media: entry?.media || null,
-        isFallback: Boolean(entry?.isFallback)
+        isFallback: Boolean(entry?.isFallback),
+        attachment
       });
       return true;
     }
@@ -435,7 +444,7 @@
       document.getElementById('morning-identity').value = state.today.morning.identity || '';
       document.getElementById('morning-vision-text').value = state.today.morning.visionText || '';
       document.getElementById('vision-gallery').innerHTML = (state.today.morning.visionImages || []).map(img =>
-        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener" class="block rounded-xl overflow-hidden border border-line bg-paper p-2 text-[0.78em] truncate">${escapeHtml(img.name)}</a>`
+        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-line bg-paper p-2 text-[0.78em] truncate">${escapeHtml(img.name)}</a>`
       ).join('');
 
       const cc = document.getElementById('checkins-container');
@@ -484,19 +493,18 @@
           return;
         }
         el.innerHTML = arr.map((x, idx) => {
-          const safeUrl = /^https?:\/\//i.test(x.sourceUrl || '') ? x.sourceUrl : '';
-          const safeMediaUrl = /^https?:\/\//i.test(x.media?.viewUrl || '') ? x.media.viewUrl : '';
-          const metaLinks = [
-            safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" class="underline text-forest">開啟連結</a>` : '',
-            safeMediaUrl ? `<a href="${escapeHtml(safeMediaUrl)}" target="_blank" rel="noopener" class="underline text-caramel">查看原檔：${escapeHtml(x.media?.name || '媒體')}</a>` : ''
-          ].filter(Boolean).join(' · ');
-
+          const att = x.attachment;
+          const attHtml = att && att.viewUrl
+            ? `<div class="mt-1.5 text-[0.78em] text-forest space-y-0.5">
+                <a href="${escapeHtml(att.viewUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-medium break-all">查看原檔：${escapeHtml(att.name || '附件')}</a>
+                ${att.folderPath ? `<div class="text-muted text-[0.74em] break-all">路徑：${escapeHtml(att.folderPath)}</div>` : ''}
+              </div>`
+            : '';
           return `
             <div class="flex items-start justify-between gap-2 rounded-lg border border-line bg-white p-2.5 break-words">
-              <div class="min-w-0 flex-1 space-y-1">
-                <div><b>${escapeHtml(x.title || '')}</b>：${escapeHtml(x.summary || '')}</div>
-                ${x.sourceText ? `<div class="text-[0.78em] text-muted">原文：${escapeHtml(x.sourceText)}</div>` : ''}
-                ${metaLinks ? `<div class="text-[0.78em]">${metaLinks}</div>` : ''}
+              <div class="min-w-0 flex-1">
+                <b>${escapeHtml(x.title || '')}</b>：${escapeHtml(x.summary || '')}
+                ${attHtml}
               </div>
               <button type="button" data-bucket="${key}" data-index="${idx}" data-id="${escapeHtml(x.id || '')}" class="btn-del-card px-2 py-1 rounded-md border border-line text-[0.76em] text-caramel hover:bg-caramel-light shrink-0">刪除</button>
             </div>`;
@@ -621,39 +629,30 @@
         const text = document.getElementById('capture-text').value.trim();
         const url = document.getElementById('capture-url').value.trim();
         const file = document.getElementById('capture-media').files[0];
-        let mediaBase64 = '', mediaMimeType = '', uploadedMedia = null;
+        let mediaBase64 = '', mediaMimeType = '', fileName = '';
 
         try {
-          if (file) { mediaBase64 = await fileToBase64(file); mediaMimeType = file.type; }
+          if (file) {
+            mediaBase64 = await fileToBase64(file);
+            mediaMimeType = file.type;
+            fileName = file.name;
+          }
           if (!text && !url && !mediaBase64) return toast('請輸入內容或媒體');
 
           isAnalyzing = true;
           btn.disabled = true;
           btn.textContent = '分析中...';
 
-          if (file && mediaBase64) {
-            try {
-              uploadedMedia = await callGas({
-                action: 'uploadMedia',
-                fileName: file.name,
-                mimeType: mediaMimeType,
-                base64Data: mediaBase64
-              });
-            } catch (uploadErr) {
-              console.error('uploadMedia failed:', uploadErr);
-              toast(`原檔上傳 Drive 失敗，先保留文字與連結：${uploadErr?.message || uploadErr}`);
-            }
-          }
-
-          const res = await callGas({ action: 'analyzeEntry', payload: { mode: 'classify', text, url, mediaBase64, mediaMimeType } });
+          const res = await callGas({
+            action: 'analyzeEntry',
+            payload: { mode: 'classify', text, url, fileName, mediaBase64, mediaMimeType }
+          });
           const cat = BUCKET_KEYS.includes(res?.category) ? res.category : 'life_capsule';
           const added = addBucketEntry(cat, {
             title: res?.title || '未命名捕捉',
-            summary: res?.summary || text || url || file?.name || '',
-            sourceText: text,
-            sourceUrl: url,
-            media: uploadedMedia,
-            isFallback: false
+            summary: res?.summary || text || url || fileName || '',
+            isFallback: false,
+            attachment: res?.attachment || null
           });
 
           document.getElementById('capture-text').value = '';
@@ -661,17 +660,14 @@
           document.getElementById('capture-media').value = '';
           renderAll();
           await syncPush();
-          toast(added ? 'AI 已完成分類並保存原資料' : '該內容已存在於分類中，未重複新增');
+          toast(added ? 'AI 已完成分類並歸檔附件' : '該內容已存在於分類中，未重複新增');
         } catch (err) {
           console.error('capture-ai failed:', err);
-          const rawText = text || url || file?.name || '媒體捕捉';
+          const rawText = text || url || fileName || '媒體捕捉';
           const fb = fallbackClassify(rawText);
           const added = addBucketEntry(fb.category, {
             title: `本機保底暫存 · ${fb.title}`,
             summary: fb.summary,
-            sourceText: text,
-            sourceUrl: url,
-            media: uploadedMedia,
             isFallback: true
           });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
