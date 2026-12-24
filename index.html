@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <script>
     tailwind.config = {
@@ -24,10 +24,19 @@
     };
   </script>
   <style>
+    :root {
+      --glow-forest: rgba(46, 79, 70, 0.16);
+      --glow-caramel: rgba(217, 119, 6, 0.18);
+      --glow-amber: rgba(245, 158, 11, 0.14);
+    }
     html, body {
-      background-color: #F7F3EC;
-      background-image: radial-gradient(#E5DDD0 0.7px, transparent 0.7px);
-      background-size: 18px 18px;
+      background-color: #F6F1E7;
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--glow-caramel), transparent 42%),
+        radial-gradient(circle at 88% 14%, var(--glow-forest), transparent 44%),
+        radial-gradient(circle at 50% 92%, var(--glow-amber), transparent 48%),
+        linear-gradient(180deg, #FAF6EE 0%, #F2ECE0 100%);
+      background-attachment: fixed;
       color: #2E2D2A;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
@@ -36,98 +45,194 @@
     body.font-sm { font-size: 14px; }
     body.font-md { font-size: 16px; }
     body.font-lg { font-size: 18px; }
+
+    .brand-gradient {
+      background: linear-gradient(120deg, #1E3F36 0%, #2E6F5E 48%, #C46A28 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .glass-header {
+      background: rgba(250, 246, 238, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(46, 79, 70, 0.12);
+      box-shadow: 0 8px 24px rgba(46, 45, 42, 0.05);
+    }
+
     .journal-card {
-      background-color: #FFFDF9;
-      border: 1px solid #E5DDD0;
-      box-shadow: 0 4px 14px rgba(46, 45, 42, 0.04);
-      border-radius: 1.25rem;
+      position: relative;
+      background: linear-gradient(165deg, rgba(255, 253, 249, 0.96) 0%, rgba(255, 249, 238, 0.9) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 10px 26px rgba(46, 79, 70, 0.07),
+        0 2px 6px rgba(166, 106, 56, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 1.35rem;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .journal-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 32px rgba(46, 79, 70, 0.11),
+        0 4px 10px rgba(196, 106, 40, 0.1);
+    }
+
+    .cue-card {
+      background: linear-gradient(135deg, rgba(255, 244, 229, 0.92) 0%, rgba(253, 236, 214, 0.85) 100%);
+      border: 1px solid rgba(196, 106, 40, 0.28);
+      border-left: 5px solid #C46A28;
+    }
+
+    .btn-pop {
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-pop:active { transform: scale(0.96); }
+
+    .btn-forest-grad {
+      background: linear-gradient(135deg, #254A40 0%, #376B5C 100%);
+      box-shadow: 0 6px 16px rgba(37, 74, 64, 0.24);
+    }
+    .btn-forest-grad:hover { filter: brightness(1.06); }
+
+    .btn-caramel-grad {
+      background: linear-gradient(135deg, #B56226 0%, #D4843A 100%);
+      box-shadow: 0 6px 16px rgba(181, 98, 38, 0.24);
+    }
+    .btn-caramel-grad:hover { filter: brightness(1.06); }
+
+    .rate-pill {
+      background: linear-gradient(135deg, #E2F1EB 0%, #FDF0DF 100%);
+      border: 1px solid rgba(46, 79, 70, 0.18);
+      animation: softPulse 3.2s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(55, 107, 92, 0.16); }
+      50% { box-shadow: 0 0 0 6px rgba(55, 107, 92, 0); }
+    }
+
+    .tab-panel:not(.hidden) {
+      animation: tabFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dock-nav {
+      background: rgba(255, 253, 249, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(46, 79, 70, 0.12);
+      box-shadow: 0 -8px 24px rgba(46, 45, 42, 0.06);
+    }
+    .nav-btn {
+      transition: all 0.2s ease;
+      color: #5C5852;
+    }
+    .nav-btn.is-active {
+      background: linear-gradient(135deg, #254A40 0%, #3A7262 100%);
+      color: #FFFFFF;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(37, 74, 64, 0.26);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .journal-card, .btn-pop, .nav-btn, .rate-pill, .tab-panel:not(.hidden) {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body class="font-lg min-h-screen flex flex-col">
-  <header class="sticky top-0 z-30 bg-[#F7F3EC]/95 backdrop-blur-md border-b border-line px-4 py-3">
+  <header class="sticky top-0 z-30 glass-header px-4 py-3">
     <div class="max-w-xl mx-auto flex flex-col gap-2.5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="min-w-0">
-          <h1 class="text-[1.15em] font-bold text-forest flex items-center gap-2"><span>📓</span> 一日重置手札</h1>
-          <p id="today-date" class="text-[0.78em] text-muted mt-0.5"></p>
+          <h1 class="text-[1.18em] font-extrabold flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-forest to-caramel text-white text-[0.95em] shadow-sm">📓</span>
+            <span class="brand-gradient">一日重置手札</span>
+          </h1>
+          <p id="today-date" class="text-[0.78em] text-muted mt-0.5 pl-10"></p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-sync" type="button" class="px-2.5 py-2 rounded-xl bg-card border border-line text-[0.78em] font-bold text-forest">同步</button>
-          <button id="btn-settings" type="button" class="px-2.5 py-2 rounded-xl bg-card border border-line text-[0.78em] font-medium text-ink">設定</button>
-          <button id="btn-history" type="button" class="px-3 py-2 rounded-xl bg-forest text-white text-[0.78em] font-medium">歷史</button>
+          <button id="btn-sync" type="button" class="btn-pop px-2.5 py-2 rounded-xl bg-white/90 border border-forest/20 text-[0.78em] font-bold text-forest">同步</button>
+          <button id="btn-settings" type="button" class="btn-pop px-2.5 py-2 rounded-xl bg-white/90 border border-line text-[0.78em] font-medium text-ink">設定</button>
+          <button id="btn-history" type="button" class="btn-pop btn-forest-grad px-3 py-2 rounded-xl text-white text-[0.78em] font-bold">歷史</button>
         </div>
       </div>
       <div class="flex items-center justify-between gap-2 text-[0.76em]">
-        <div class="flex items-center gap-1 bg-card border border-line p-1 rounded-xl shrink-0">
-          <button type="button" data-font="sm" class="font-btn px-2 py-0.5 rounded-lg">小</button>
-          <button type="button" data-font="md" class="font-btn px-2 py-0.5 rounded-lg">中</button>
-          <button type="button" data-font="lg" class="font-btn px-2 py-0.5 rounded-lg">大</button>
+        <div class="flex items-center gap-1 bg-white/85 border border-line p-1 rounded-xl shrink-0">
+          <button type="button" data-font="sm" class="font-btn btn-pop px-2 py-0.5 rounded-lg">小</button>
+          <button type="button" data-font="md" class="font-btn btn-pop px-2 py-0.5 rounded-lg">中</button>
+          <button type="button" data-font="lg" class="font-btn btn-pop px-2 py-0.5 rounded-lg">大</button>
         </div>
-        <span id="sync-status" class="text-muted truncate">● 本地就緒</span>
+        <span id="sync-status" class="px-2.5 py-1 rounded-full bg-white/80 border border-forest/15 text-forest font-medium truncate">● 本地就緒</span>
       </div>
     </div>
   </header>
 
-  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-4 py-2.5 rounded-2xl text-[0.84em] shadow-lg max-w-[90vw] text-center break-words"></div>
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-[#1E2926] to-[#3B2E23] text-white px-4 py-2.5 rounded-2xl text-[0.84em] shadow-xl max-w-[90vw] text-center break-words border border-white/15"></div>
 
   <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-5 pb-28 space-y-5">
     <!-- 早：睡前暗示帶入、長期重塑/願景板、今日核心任務 -->
     <section id="tab-morning" class="tab-panel space-y-4">
-      <div class="journal-card p-4 space-y-2.5 border-caramel/40 bg-caramel-light/30">
+      <div class="journal-card cue-card p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-[1em] font-bold text-caramel">🌙 前一晚睡前暗示</h2>
-          <span id="prev-suggestion-meta" class="text-[0.75em] text-muted">無紀錄</span>
+          <h2 class="text-[1em] font-extrabold text-caramel flex items-center gap-1.5"><span>🌙</span> 前一晚睡前暗示</h2>
+          <span id="prev-suggestion-meta" class="text-[0.75em] px-2 py-0.5 rounded-full bg-white/80 text-muted">無紀錄</span>
         </div>
         <p id="prev-suggestion-text" class="text-[0.92em] text-ink whitespace-pre-wrap break-words">尚無前一晚的睡前暗示。</p>
         <div class="flex gap-2">
-          <button id="btn-apply-suggestion" type="button" class="px-3 py-1.5 rounded-xl bg-caramel text-white text-[0.8em] font-bold">帶入今日早課</button>
+          <button id="btn-apply-suggestion" type="button" class="btn-pop btn-caramel-grad px-3.5 py-1.5 rounded-xl text-white text-[0.8em] font-bold">帶入今日早課</button>
         </div>
-        <textarea id="morning-carried-suggestion" rows="2" placeholder="今日早課承接的睡前暗示……" class="w-full rounded-xl border border-line bg-white p-2.5 text-[0.9em]"></textarea>
+        <textarea id="morning-carried-suggestion" rows="2" placeholder="今日早課承接的睡前暗示……" class="w-full rounded-xl border border-caramel/25 bg-white/95 p-2.5 text-[0.9em]"></textarea>
       </div>
 
       <div class="journal-card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-[1.1em] font-bold text-forest">早課：重塑與願景版（長期設定）</h2>
+            <h2 class="text-[1.1em] font-extrabold text-forest">早課：重塑與願景版（長期設定）</h2>
             <p class="text-[0.76em] text-muted">不需每天重寫，有需要再點「修改」。</p>
           </div>
-          <button id="btn-toggle-blueprint-edit" type="button" class="px-3 py-1.5 rounded-xl border border-forest text-forest text-[0.8em] font-bold shrink-0">修改</button>
+          <button id="btn-toggle-blueprint-edit" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-forest/40 bg-forest-light/70 text-forest text-[0.8em] font-bold shrink-0">修改</button>
         </div>
 
-        <div id="blueprint-view" class="rounded-xl border border-line bg-paper/60 p-3 space-y-2 text-[0.9em] break-words">
+        <div id="blueprint-view" class="rounded-xl border border-line bg-white/80 p-3 space-y-2 text-[0.9em] break-words">
           <div><span class="text-muted text-[0.8em]">核心身分：</span><span id="bp-view-identity" class="font-bold text-forest">尚未設定</span></div>
           <div><span class="text-muted text-[0.8em]">願景文字：</span><p id="bp-view-vision" class="whitespace-pre-wrap mt-0.5">尚未設定</p></div>
           <div id="bp-view-gallery" class="grid grid-cols-2 gap-2 pt-1"></div>
         </div>
 
         <div id="blueprint-edit" class="hidden space-y-3 pt-1">
-          <input type="text" id="morning-identity" placeholder="我想成為怎樣的人（例：穩定產出且守承諾的人）" class="w-full rounded-xl border border-forest/30 bg-forest-light/40 p-3 text-[0.95em]" />
-          <textarea id="morning-vision-text" rows="3" placeholder="目標願景版文字（三年後理想的一天）……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
+          <input type="text" id="morning-identity" placeholder="我想成為怎樣的人（例：穩定產出且守承諾的人）" class="w-full rounded-xl border border-forest/30 bg-forest-light/50 p-3 text-[0.95em]" />
+          <textarea id="morning-vision-text" rows="3" placeholder="目標願景版文字（三年後理想的一天）……" class="w-full rounded-xl border border-line bg-white/90 p-3 text-[0.92em]"></textarea>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="file" id="vision-image-input" accept="image/*" class="text-[0.82em] min-w-0 flex-1" />
-            <button id="btn-upload-vision" type="button" class="px-3 py-2 rounded-xl bg-forest text-white text-[0.82em] font-bold shrink-0">上傳願景圖</button>
+            <button id="btn-upload-vision" type="button" class="btn-pop btn-forest-grad px-3 py-2 rounded-xl text-white text-[0.82em] font-bold shrink-0">上傳願景圖</button>
           </div>
           <div id="vision-gallery" class="grid grid-cols-2 gap-2"></div>
-          <button id="btn-save-blueprint" type="button" class="w-full py-2.5 rounded-xl bg-forest text-white font-bold text-[0.9em]">儲存願景設定並收合</button>
+          <button id="btn-save-blueprint" type="button" class="btn-pop btn-forest-grad w-full py-2.5 rounded-xl text-white font-bold text-[0.9em]">儲存願景設定並收合</button>
         </div>
       </div>
 
       <div class="journal-card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="text-[1.08em] font-bold text-ink">完成今日核心任務</h2>
-          <span id="morning-task-rate-badge" class="px-2.5 py-0.5 rounded-full bg-forest-light text-forest text-[0.8em] font-bold shrink-0">加權完成率 0%</span>
+          <h2 class="text-[1.08em] font-extrabold text-ink">⚡ 完成今日核心任務</h2>
+          <span id="morning-task-rate-badge" class="rate-pill px-3 py-0.5 rounded-full text-forest text-[0.8em] font-bold shrink-0">加權完成率 0%</span>
         </div>
         <div id="tasks-list" class="space-y-2"></div>
         <form id="form-add-task" class="flex flex-wrap gap-2">
-          <input id="input-task" type="text" placeholder="新增今日核心任務……" class="w-full sm:flex-1 min-w-0 rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.9em]" />
+          <input id="input-task" type="text" placeholder="新增今日核心任務……" class="w-full sm:flex-1 min-w-0 rounded-xl border border-line bg-white/90 px-3 py-2 text-[0.9em]" />
           <div class="flex gap-2 w-full sm:w-auto">
-            <select id="input-weight" class="flex-1 sm:flex-none rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.85em]">
+            <select id="input-weight" class="flex-1 sm:flex-none rounded-xl border border-line bg-white/90 px-3 py-2 text-[0.85em]">
               <option value="1">權重 1</option>
               <option value="2" selected>權重 2</option>
               <option value="3">權重 3</option>
             </select>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold text-[0.88em] shrink-0">新增</button>
+            <button type="submit" class="btn-pop btn-forest-grad px-4 py-2 rounded-xl text-white font-bold text-[0.88em] shrink-0">新增</button>
           </div>
         </form>
       </div>
@@ -137,8 +242,8 @@
     <section id="tab-day" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-[1.15em] font-bold text-ink">晝：校準（11:00 / 15:15 / 21:00）</h2>
-          <span id="checkin-progress" class="text-caramel font-bold text-[0.9em] shrink-0">0 / 3</span>
+          <h2 class="text-[1.15em] font-extrabold text-ink">☀️ 晝：校準（11:00 / 15:15 / 21:00）</h2>
+          <span id="checkin-progress" class="rate-pill px-2.5 py-0.5 rounded-full text-caramel font-bold text-[0.9em] shrink-0">0 / 3</span>
         </div>
         <div id="checkins-container" class="space-y-3"></div>
       </div>
@@ -147,18 +252,18 @@
     <!-- 晚：宣言與錯誤精煉 -->
     <section id="tab-evening" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 space-y-3">
-        <h2 class="text-[1.15em] font-bold text-ink">晚課：宣言、接納與暗示</h2>
-        <textarea id="evening-boundary" rows="2" placeholder="我不允許我的人生變成……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
-        <textarea id="evening-direction" rows="2" placeholder="我要往……去。" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
-        <textarea id="evening-acceptance" rows="2" placeholder="自我接納：今天做得不夠好但願意原諒自己的地方……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
-        <textarea id="evening-suggestion" rows="2" placeholder="睡前暗示：給明天自己的一句穩定暗示……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
-        <button id="btn-save-history" type="button" class="w-full py-3 rounded-xl bg-forest text-white font-bold">保存今日重置紀錄</button>
+        <h2 class="text-[1.15em] font-extrabold text-ink">🌙 晚課：宣言、接納與暗示</h2>
+        <textarea id="evening-boundary" rows="2" placeholder="我不允許我的人生變成……" class="w-full rounded-xl border border-line bg-white/90 p-3 text-[0.92em]"></textarea>
+        <textarea id="evening-direction" rows="2" placeholder="我要往……去。" class="w-full rounded-xl border border-line bg-white/90 p-3 text-[0.92em]"></textarea>
+        <textarea id="evening-acceptance" rows="2" placeholder="自我接納：今天做得不夠好但願意原諒自己的地方……" class="w-full rounded-xl border border-line bg-white/90 p-3 text-[0.92em]"></textarea>
+        <textarea id="evening-suggestion" rows="2" placeholder="睡前暗示：給明天自己的一句穩定暗示……" class="w-full rounded-xl border border-line bg-white/90 p-3 text-[0.92em]"></textarea>
+        <button id="btn-save-history" type="button" class="btn-pop btn-forest-grad w-full py-3 rounded-xl text-white font-bold">保存今日重置紀錄</button>
       </div>
 
       <div class="journal-card p-4 space-y-3">
-        <h3 class="text-[1.05em] font-bold text-caramel">錯誤精煉：下次我可以怎麼做</h3>
-        <textarea id="error-raw" rows="2" placeholder="描述今天搞砸或遺憾的事……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
-        <button id="btn-refine-error" type="button" class="w-full py-2.5 rounded-xl bg-caramel text-white text-[0.88em] font-bold">AI 精煉為三欄卡片</button>
+        <h3 class="text-[1.05em] font-extrabold text-caramel">✨ 錯誤精煉：下次我可以怎麼做</h3>
+        <textarea id="error-raw" rows="2" placeholder="描述今天搞砸或遺憾的事……" class="w-full rounded-xl border border-line bg-white/90 p-3 text-[0.92em]"></textarea>
+        <button id="btn-refine-error" type="button" class="btn-pop btn-caramel-grad w-full py-2.5 rounded-xl text-white text-[0.88em] font-bold">AI 精煉為三欄卡片</button>
         <div id="error-cards" class="space-y-2"></div>
       </div>
     </section>
@@ -167,27 +272,27 @@
     <section id="tab-game" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h2 class="text-[1.05em] font-bold text-ink">關：驗證總覽</h2>
+          <h2 class="text-[1.05em] font-extrabold text-ink">🎯 關：驗證總覽</h2>
           <p class="text-[0.78em] text-muted">今日核心任務已移至「早課」執行與勾選。</p>
         </div>
         <div class="flex items-center gap-2">
-          <span id="task-rate-badge" class="px-2.5 py-1 rounded-full bg-forest-light text-forest text-[0.82em] font-bold">加權完成率 0%</span>
-          <button id="btn-go-morning-tasks" type="button" class="px-3 py-1.5 rounded-xl border border-forest text-forest text-[0.8em] font-bold">前往早課任務</button>
+          <span id="task-rate-badge" class="rate-pill px-2.5 py-1 rounded-full text-forest text-[0.82em] font-bold">加權完成率 0%</span>
+          <button id="btn-go-morning-tasks" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-forest/40 bg-forest-light/70 text-forest text-[0.8em] font-bold">前往早課任務</button>
         </div>
       </div>
 
       <div class="journal-card p-4 space-y-3">
-        <h3 class="text-[1.05em] font-bold text-forest">＋ 隨時捕捉（AI 自動歸類三大區）</h3>
-        <textarea id="capture-text" rows="2" placeholder="念頭、想法、事件……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.9em]"></textarea>
-        <input id="capture-url" type="url" placeholder="網頁連結（選填）" class="w-full rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.88em]" />
+        <h3 class="text-[1.05em] font-extrabold text-forest">＋ 隨時捕捉（AI 自動歸類三大區）</h3>
+        <textarea id="capture-text" rows="2" placeholder="念頭、想法、事件……" class="w-full rounded-xl border border-line bg-white/90 p-3 text-[0.9em]"></textarea>
+        <input id="capture-url" type="url" placeholder="網頁連結（選填）" class="w-full rounded-xl border border-line bg-white/90 px-3 py-2 text-[0.88em]" />
         <div class="space-y-2">
           <input id="capture-media" type="file" accept="image/*,video/*" class="block w-full text-[0.8em]" />
-          <button id="btn-capture-ai" type="button" class="w-full py-2.5 rounded-xl bg-forest text-white text-[0.9em] font-bold">分析並歸類</button>
+          <button id="btn-capture-ai" type="button" class="btn-pop btn-forest-grad w-full py-2.5 rounded-xl text-white text-[0.9em] font-bold">分析並歸類</button>
         </div>
         <div id="buckets-container" class="grid gap-3 pt-2">
-          <div><p class="text-[0.82em] font-bold text-caramel">念頭行為整流區</p><div id="bucket-thought_rectification" class="space-y-1.5 text-[0.85em] mt-1"></div></div>
-          <div><p class="text-[0.82em] font-bold text-forest">生命歷程濃縮盒</p><div id="bucket-life_capsule" class="space-y-1.5 text-[0.85em] mt-1"></div></div>
-          <div><p class="text-[0.82em] font-bold text-ink">人生提醒金句庫</p><div id="bucket-wisdom_quotes" class="space-y-1.5 text-[0.85em] mt-1"></div></div>
+          <div class="rounded-xl bg-caramel-light/45 p-3 border border-caramel/15"><p class="text-[0.82em] font-bold text-caramel">念頭行為整流區</p><div id="bucket-thought_rectification" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
+          <div class="rounded-xl bg-forest-light/45 p-3 border border-forest/15"><p class="text-[0.82em] font-bold text-forest">生命歷程濃縮盒</p><div id="bucket-life_capsule" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
+          <div class="rounded-xl bg-white/75 p-3 border border-line"><p class="text-[0.82em] font-bold text-ink">人生提醒金句庫</p><div id="bucket-wisdom_quotes" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
         </div>
       </div>
     </section>
@@ -195,31 +300,31 @@
     <!-- 搜：搜尋整理與 AI 問答 -->
     <section id="tab-search" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 space-y-3">
-        <h2 class="text-[1.1em] font-bold text-forest">🔍 搜尋與分類整理</h2>
-        <input id="search-keyword" type="search" placeholder="輸入關鍵字（例：睡覺、金句、逃避、願景）……" class="w-full rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.9em]" />
+        <h2 class="text-[1.1em] font-extrabold text-forest">🔍 搜尋與分類整理</h2>
+        <input id="search-keyword" type="search" placeholder="輸入關鍵字（例：睡覺、金句、逃避、願景）……" class="w-full rounded-xl border border-line bg-white/90 px-3 py-2 text-[0.9em]" />
         <div id="search-scope-bar" class="flex flex-wrap gap-1.5 text-[0.8em]">
-          <button type="button" data-scope="all" class="scope-btn px-3 py-1 rounded-full bg-forest text-white font-bold">全部</button>
-          <button type="button" data-scope="morning" class="scope-btn px-3 py-1 rounded-full border border-line bg-white text-ink">早課</button>
-          <button type="button" data-scope="day" class="scope-btn px-3 py-1 rounded-full border border-line bg-white text-ink">校準</button>
-          <button type="button" data-scope="evening" class="scope-btn px-3 py-1 rounded-full border border-line bg-white text-ink">晚課</button>
-          <button type="button" data-scope="game" class="scope-btn px-3 py-1 rounded-full border border-line bg-white text-ink">驗證</button>
+          <button type="button" data-scope="all" class="scope-btn btn-pop px-3 py-1 rounded-full bg-forest text-white font-bold">全部</button>
+          <button type="button" data-scope="morning" class="scope-btn btn-pop px-3 py-1 rounded-full border border-line bg-white text-ink">早課</button>
+          <button type="button" data-scope="day" class="scope-btn btn-pop px-3 py-1 rounded-full border border-line bg-white text-ink">校準</button>
+          <button type="button" data-scope="evening" class="scope-btn btn-pop px-3 py-1 rounded-full border border-line bg-white text-ink">晚課</button>
+          <button type="button" data-scope="game" class="scope-btn btn-pop px-3 py-1 rounded-full border border-line bg-white text-ink">驗證</button>
         </div>
         <div id="search-results" class="space-y-2 max-h-96 overflow-y-auto"></div>
       </div>
 
       <div class="journal-card p-4 space-y-3">
-        <h3 class="text-[1.05em] font-bold text-caramel">✨ AI 詢問 App 內資料</h3>
-        <textarea id="ai-ask-input" rows="2" placeholder="例：我最近最常逃避什麼？幫我整理人生提醒金句與晚課建議" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.9em]"></textarea>
-        <button id="btn-ai-ask" type="button" class="w-full py-2.5 rounded-xl bg-caramel text-white font-bold text-[0.9em]">AI 查詢並整理</button>
-        <div id="ai-ask-output" class="rounded-xl border border-line bg-paper/60 p-3 text-[0.88em] whitespace-pre-wrap break-words text-ink">尚未提問。</div>
+        <h3 class="text-[1.05em] font-extrabold text-caramel">✨ AI 詢問 App 內資料</h3>
+        <textarea id="ai-ask-input" rows="2" placeholder="例：我最近最常逃避什麼？幫我整理人生提醒金句與晚課建議" class="w-full rounded-xl border border-line bg-white/90 p-3 text-[0.9em]"></textarea>
+        <button id="btn-ai-ask" type="button" class="btn-pop btn-caramel-grad w-full py-2.5 rounded-xl text-white font-bold text-[0.9em]">AI 查詢並整理</button>
+        <div id="ai-ask-output" class="rounded-xl border border-line bg-white/85 p-3 text-[0.88em] whitespace-pre-wrap break-words text-ink">尚未提問。</div>
       </div>
     </section>
 
     <!-- 歷史 -->
     <section id="tab-history" class="tab-panel hidden space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-[1.15em] font-bold text-ink">歷史紀錄</h2>
-        <button id="btn-back-history" type="button" class="px-3 py-1.5 rounded-xl border border-line bg-card text-[0.85em] font-bold">返回</button>
+        <h2 class="text-[1.15em] font-extrabold text-ink">歷史紀錄</h2>
+        <button id="btn-back-history" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-line bg-white font-bold text-[0.85em]">返回</button>
       </div>
       <div id="history-list" class="space-y-3"></div>
     </section>
@@ -227,25 +332,25 @@
     <!-- 設定 -->
     <section id="tab-settings" class="tab-panel hidden space-y-3">
       <div class="journal-card p-4 space-y-3">
-        <h2 class="text-[1.15em] font-bold text-ink">雲端同步與加密設定</h2>
-        <input id="cfg-gas-url" type="url" placeholder="GAS Web App URL" class="w-full rounded-xl border border-line p-2.5 text-[0.88em]" />
-        <input id="cfg-token" type="password" placeholder="ACCESS_TOKEN（選填）" class="w-full rounded-xl border border-line p-2.5 text-[0.88em]" />
-        <input id="cfg-passphrase" type="password" placeholder="主密碼（啟用後存 Drive 前先 AES-GCM 加密）" class="w-full rounded-xl border border-line p-2.5 text-[0.88em]" />
+        <h2 class="text-[1.15em] font-extrabold text-ink">雲端同步與加密設定</h2>
+        <input id="cfg-gas-url" type="url" placeholder="GAS Web App URL" class="w-full rounded-xl border border-line bg-white/90 p-2.5 text-[0.88em]" />
+        <input id="cfg-token" type="password" placeholder="ACCESS_TOKEN（選填）" class="w-full rounded-xl border border-line bg-white/90 p-2.5 text-[0.88em]" />
+        <input id="cfg-passphrase" type="password" placeholder="主密碼（啟用後存 Drive 前先 AES-GCM 加密）" class="w-full rounded-xl border border-line bg-white/90 p-2.5 text-[0.88em]" />
         <div class="flex gap-2">
-          <button id="btn-save-cfg" type="button" class="flex-1 py-2.5 rounded-xl bg-forest text-white font-bold">儲存並同步</button>
-          <button id="btn-back-settings" type="button" class="px-4 py-2.5 rounded-xl border border-line bg-card font-bold">返回</button>
+          <button id="btn-save-cfg" type="button" class="btn-pop btn-forest-grad flex-1 py-2.5 rounded-xl text-white font-bold">儲存並同步</button>
+          <button id="btn-back-settings" type="button" class="btn-pop px-4 py-2.5 rounded-xl border border-line bg-white font-bold">返回</button>
         </div>
       </div>
     </section>
   </main>
 
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 border-t border-line px-1.5 py-2">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 dock-nav px-1.5 py-2">
     <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
-      <button type="button" data-tab="morning" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">🌅 早課</button>
-      <button type="button" data-tab="day" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">☀️ 校準</button>
-      <button type="button" data-tab="evening" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">🌙 晚課</button>
-      <button type="button" data-tab="game" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">🎯 驗證</button>
-      <button type="button" data-tab="search" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">🔍 搜尋</button>
+      <button type="button" data-tab="morning" class="nav-btn py-2 rounded-2xl text-[0.74em] font-bold">🌅 早課</button>
+      <button type="button" data-tab="day" class="nav-btn py-2 rounded-2xl text-[0.74em] font-bold">☀️ 校準</button>
+      <button type="button" data-tab="evening" class="nav-btn py-2 rounded-2xl text-[0.74em] font-bold">🌙 晚課</button>
+      <button type="button" data-tab="game" class="nav-btn py-2 rounded-2xl text-[0.74em] font-bold">🎯 驗證</button>
+      <button type="button" data-tab="search" class="nav-btn py-2 rounded-2xl text-[0.74em] font-bold">🔍 搜尋</button>
     </div>
   </nav>
 
@@ -509,7 +614,7 @@
     function switchTab(tab) {
       if (tab !== 'history' && tab !== 'settings') { prevTab = tab; state.currentTab = tab; }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('bg-forest-light', b.dataset.tab === tab));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('is-active', b.dataset.tab === tab));
       if (tab === 'search') renderSearchResults();
     }
 
@@ -595,7 +700,7 @@
         return;
       }
       box.innerHTML = list.map(item =>
-        `<div class="rounded-xl border border-line bg-white p-2.5 text-[0.85em] space-y-0.5 break-words">
+        `<div class="rounded-xl border border-line bg-white/95 p-2.5 text-[0.85em] space-y-0.5 break-words">
           <div class="text-[0.76em] font-bold text-forest">${escapeHtml(item.label)}</div>
           <div>${escapeHtml(item.text)}</div>
         </div>`
@@ -635,7 +740,7 @@
       document.getElementById('morning-identity').value = bp.identity || '';
       document.getElementById('morning-vision-text').value = bp.visionText || '';
       document.getElementById('vision-gallery').innerHTML = (bp.visionImages || []).map(img =>
-        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-line bg-paper p-2 text-[0.78em] truncate">${escapeHtml(img.name)}</a>`
+        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-line bg-white p-2 text-[0.78em] truncate">${escapeHtml(img.name)}</a>`
       ).join('');
 
       const cc = document.getElementById('checkins-container');
@@ -643,12 +748,12 @@
       cc.innerHTML = state.today.checkins.map((c, i) => {
         if (c.evade || c.direction || c.aliveMoment) done++;
         return `
-          <div class="rounded-xl border border-line bg-paper/50 p-3 space-y-2">
+          <div class="rounded-xl border border-line bg-white/85 p-3 space-y-2">
             <div class="font-bold text-forest text-[0.9em]">${escapeHtml(c.time)} 校準</div>
             <input data-ci="${i}" data-f="evade" value="${escapeHtml(c.evade || '')}" placeholder="我現在在逃避什麼？" class="ci-input w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[0.88em]" />
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-ci="${i}" data-dir="want" class="ci-dir py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='want'?'bg-forest text-white':'bg-white text-forest'}">往想要走</button>
-              <button type="button" data-ci="${i}" data-dir="avoid" class="ci-dir py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='avoid'?'bg-caramel text-white':'bg-white text-caramel'}">往討厭走</button>
+              <button type="button" data-ci="${i}" data-dir="want" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='want'?'btn-forest-grad text-white border-transparent':'bg-white text-forest'}">往想要走</button>
+              <button type="button" data-ci="${i}" data-dir="avoid" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='avoid'?'btn-caramel-grad text-white border-transparent':'bg-white text-caramel'}">往討厭走</button>
             </div>
             <input data-ci="${i}" data-f="aliveMoment" value="${escapeHtml(c.aliveMoment || '')}" placeholder="剛過去時段哪一刻有活著的感覺？" class="ci-input w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[0.88em]" />
           </div>`;
@@ -661,7 +766,7 @@
       document.getElementById('evening-suggestion').value = state.today.evening.suggestion || '';
 
       document.getElementById('error-cards').innerHTML = (state.errors || []).map(e =>
-        `<div class="rounded-xl border border-line bg-paper/60 p-3 text-[0.86em] space-y-1 break-words">
+        `<div class="rounded-xl border border-line bg-white/90 p-3 text-[0.86em] space-y-1 break-words">
           <p><b>場景：</b>${escapeHtml(e.scene || '')}</p>
           <p><b>應對：</b>${escapeHtml(e.response || '')}</p>
           <p><b>核心：</b>${escapeHtml(e.keyPrinciple || '')}</p>
@@ -669,8 +774,8 @@
       ).join('');
 
       document.getElementById('tasks-list').innerHTML = state.tasks.map(t =>
-        `<div class="flex items-center gap-2 p-2.5 rounded-xl border border-line bg-paper/50">
-          <input type="checkbox" data-tid="${escapeHtml(t.id)}" class="task-chk w-5 h-5 shrink-0" ${t.done ? 'checked' : ''} />
+        `<div class="flex items-center gap-2 p-2.5 rounded-xl border border-line bg-white/90">
+          <input type="checkbox" data-tid="${escapeHtml(t.id)}" class="task-chk w-5 h-5 shrink-0 accent-forest" ${t.done ? 'checked' : ''} />
           <span class="flex-1 min-w-0 break-words ${t.done ? 'line-through text-muted' : ''}">${escapeHtml(t.text)}</span>
           <span class="text-[0.75em] px-2 py-0.5 rounded-full bg-caramel-light text-caramel font-bold shrink-0">權重 ${Number(t.weight || 1)}</span>
         </div>`
@@ -699,7 +804,7 @@
                 <b>${escapeHtml(x.title || '')}</b>：${escapeHtml(x.summary || '')}
                 ${attHtml}
               </div>
-              <button type="button" data-bucket="${key}" data-index="${idx}" data-id="${escapeHtml(x.id || '')}" class="btn-del-card px-2 py-1 rounded-md border border-line text-[0.76em] text-caramel hover:bg-caramel-light shrink-0">刪除</button>
+              <button type="button" data-bucket="${key}" data-index="${idx}" data-id="${escapeHtml(x.id || '')}" class="btn-del-card btn-pop px-2 py-1 rounded-md border border-line text-[0.76em] text-caramel hover:bg-caramel-light shrink-0">刪除</button>
             </div>`;
         }).join('');
       };
@@ -918,7 +1023,7 @@
         currentSearchScope = btn.dataset.scope;
         document.querySelectorAll('.scope-btn').forEach(b => {
           const active = b.dataset.scope === currentSearchScope;
-          b.className = `scope-btn px-3 py-1 rounded-full text-[0.8em] ${active ? 'bg-forest text-white font-bold' : 'border border-line bg-white text-ink'}`;
+          b.className = `scope-btn btn-pop px-3 py-1 rounded-full text-[0.8em] ${active ? 'bg-forest text-white font-bold' : 'border border-line bg-white text-ink'}`;
         });
         renderSearchResults();
       });
