@@ -72,17 +72,64 @@
   <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-4 py-2.5 rounded-2xl text-[0.84em] shadow-lg max-w-[90vw] text-center break-words"></div>
 
   <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-5 pb-28 space-y-5">
-    <!-- 早：重塑 -->
+    <!-- 早：睡前暗示帶入、長期重塑/願景板、今日核心任務 -->
     <section id="tab-morning" class="tab-panel space-y-4">
-      <div class="journal-card p-4 space-y-3">
-        <h2 class="text-[1.15em] font-bold text-forest">早課：重塑與願景版</h2>
-        <input type="text" id="morning-identity" placeholder="我想成為怎樣的人（例：穩定產出且守承諾的人）" class="w-full rounded-xl border border-forest/30 bg-forest-light/40 p-3 text-[0.95em]" />
-        <textarea id="morning-vision-text" rows="3" placeholder="目標願景版文字（三年後理想的一天）……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <input type="file" id="vision-image-input" accept="image/*" class="text-[0.82em] min-w-0 flex-1" />
-          <button id="btn-upload-vision" type="button" class="px-3 py-2 rounded-xl bg-forest text-white text-[0.82em] font-bold shrink-0">上傳願景圖</button>
+      <div class="journal-card p-4 space-y-2.5 border-caramel/40 bg-caramel-light/30">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[1em] font-bold text-caramel">🌙 前一晚睡前暗示</h2>
+          <span id="prev-suggestion-meta" class="text-[0.75em] text-muted">無紀錄</span>
         </div>
-        <div id="vision-gallery" class="grid grid-cols-2 gap-2"></div>
+        <p id="prev-suggestion-text" class="text-[0.92em] text-ink whitespace-pre-wrap break-words">尚無前一晚的睡前暗示。</p>
+        <div class="flex gap-2">
+          <button id="btn-apply-suggestion" type="button" class="px-3 py-1.5 rounded-xl bg-caramel text-white text-[0.8em] font-bold">帶入今日早課</button>
+        </div>
+        <textarea id="morning-carried-suggestion" rows="2" placeholder="今日早課承接的睡前暗示……" class="w-full rounded-xl border border-line bg-white p-2.5 text-[0.9em]"></textarea>
+      </div>
+
+      <div class="journal-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-[1.1em] font-bold text-forest">早課：重塑與願景版（長期設定）</h2>
+            <p class="text-[0.76em] text-muted">不需每天重寫，有需要再點「修改」。</p>
+          </div>
+          <button id="btn-toggle-blueprint-edit" type="button" class="px-3 py-1.5 rounded-xl border border-forest text-forest text-[0.8em] font-bold shrink-0">修改</button>
+        </div>
+
+        <div id="blueprint-view" class="rounded-xl border border-line bg-paper/60 p-3 space-y-2 text-[0.9em] break-words">
+          <div><span class="text-muted text-[0.8em]">核心身分：</span><span id="bp-view-identity" class="font-bold text-forest">尚未設定</span></div>
+          <div><span class="text-muted text-[0.8em]">願景文字：</span><p id="bp-view-vision" class="whitespace-pre-wrap mt-0.5">尚未設定</p></div>
+          <div id="bp-view-gallery" class="grid grid-cols-2 gap-2 pt-1"></div>
+        </div>
+
+        <div id="blueprint-edit" class="hidden space-y-3 pt-1">
+          <input type="text" id="morning-identity" placeholder="我想成為怎樣的人（例：穩定產出且守承諾的人）" class="w-full rounded-xl border border-forest/30 bg-forest-light/40 p-3 text-[0.95em]" />
+          <textarea id="morning-vision-text" rows="3" placeholder="目標願景版文字（三年後理想的一天）……" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.92em]"></textarea>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input type="file" id="vision-image-input" accept="image/*" class="text-[0.82em] min-w-0 flex-1" />
+            <button id="btn-upload-vision" type="button" class="px-3 py-2 rounded-xl bg-forest text-white text-[0.82em] font-bold shrink-0">上傳願景圖</button>
+          </div>
+          <div id="vision-gallery" class="grid grid-cols-2 gap-2"></div>
+          <button id="btn-save-blueprint" type="button" class="w-full py-2.5 rounded-xl bg-forest text-white font-bold text-[0.9em]">儲存願景設定並收合</button>
+        </div>
+      </div>
+
+      <div class="journal-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-[1.08em] font-bold text-ink">完成今日核心任務</h2>
+          <span id="morning-task-rate-badge" class="px-2.5 py-0.5 rounded-full bg-forest-light text-forest text-[0.8em] font-bold shrink-0">加權完成率 0%</span>
+        </div>
+        <div id="tasks-list" class="space-y-2"></div>
+        <form id="form-add-task" class="flex flex-wrap gap-2">
+          <input id="input-task" type="text" placeholder="新增今日核心任務……" class="w-full sm:flex-1 min-w-0 rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.9em]" />
+          <div class="flex gap-2 w-full sm:w-auto">
+            <select id="input-weight" class="flex-1 sm:flex-none rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.85em]">
+              <option value="1">權重 1</option>
+              <option value="2" selected>權重 2</option>
+              <option value="3">權重 3</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold text-[0.88em] shrink-0">新增</button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -116,25 +163,17 @@
       </div>
     </section>
 
-    <!-- 關：驗證與 AI 三大分類 -->
+    <!-- 關：驗證（完成率總覽＋AI 三大分類） -->
     <section id="tab-game" class="tab-panel hidden space-y-4">
-      <div class="journal-card p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="text-[1.1em] font-bold text-ink">關：驗證（加權完成率）</h2>
-          <span id="task-rate-badge" class="px-2.5 py-0.5 rounded-full bg-forest-light text-forest text-[0.8em] font-bold shrink-0">0%</span>
+      <div class="journal-card p-4 flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 class="text-[1.05em] font-bold text-ink">關：驗證總覽</h2>
+          <p class="text-[0.78em] text-muted">今日核心任務已移至「早課」執行與勾選。</p>
         </div>
-        <div id="tasks-list" class="space-y-2"></div>
-        <form id="form-add-task" class="flex flex-wrap gap-2">
-          <input id="input-task" type="text" placeholder="新增今日任務……" class="w-full sm:flex-1 min-w-0 rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.9em]" />
-          <div class="flex gap-2 w-full sm:w-auto">
-            <select id="input-weight" class="flex-1 sm:flex-none rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.85em]">
-              <option value="1">權重 1</option>
-              <option value="2" selected>權重 2</option>
-              <option value="3">權重 3</option>
-            </select>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold text-[0.88em] shrink-0">新增</button>
-          </div>
-        </form>
+        <div class="flex items-center gap-2">
+          <span id="task-rate-badge" class="px-2.5 py-1 rounded-full bg-forest-light text-forest text-[0.82em] font-bold">加權完成率 0%</span>
+          <button id="btn-go-morning-tasks" type="button" class="px-3 py-1.5 rounded-xl border border-forest text-forest text-[0.8em] font-bold">前往早課任務</button>
+        </div>
       </div>
 
       <div class="journal-card p-4 space-y-3">
@@ -150,6 +189,29 @@
           <div><p class="text-[0.82em] font-bold text-forest">生命歷程濃縮盒</p><div id="bucket-life_capsule" class="space-y-1.5 text-[0.85em] mt-1"></div></div>
           <div><p class="text-[0.82em] font-bold text-ink">人生提醒金句庫</p><div id="bucket-wisdom_quotes" class="space-y-1.5 text-[0.85em] mt-1"></div></div>
         </div>
+      </div>
+    </section>
+
+    <!-- 搜：搜尋整理與 AI 問答 -->
+    <section id="tab-search" class="tab-panel hidden space-y-4">
+      <div class="journal-card p-4 space-y-3">
+        <h2 class="text-[1.1em] font-bold text-forest">🔍 搜尋與分類整理</h2>
+        <input id="search-keyword" type="search" placeholder="輸入關鍵字（例：睡覺、金句、逃避、願景）……" class="w-full rounded-xl border border-line bg-paper/60 px-3 py-2 text-[0.9em]" />
+        <div id="search-scope-bar" class="flex flex-wrap gap-1.5 text-[0.8em]">
+          <button type="button" data-scope="all" class="scope-btn px-3 py-1 rounded-full bg-forest text-white font-bold">全部</button>
+          <button type="button" data-scope="morning" class="scope-btn px-3 py-1 rounded-full border border-line bg-white text-ink">早課</button>
+          <button type="button" data-scope="day" class="scope-btn px-3 py-1 rounded-full border border-line bg-white text-ink">校準</button>
+          <button type="button" data-scope="evening" class="scope-btn px-3 py-1 rounded-full border border-line bg-white text-ink">晚課</button>
+          <button type="button" data-scope="game" class="scope-btn px-3 py-1 rounded-full border border-line bg-white text-ink">驗證</button>
+        </div>
+        <div id="search-results" class="space-y-2 max-h-96 overflow-y-auto"></div>
+      </div>
+
+      <div class="journal-card p-4 space-y-3">
+        <h3 class="text-[1.05em] font-bold text-caramel">✨ AI 詢問 App 內資料</h3>
+        <textarea id="ai-ask-input" rows="2" placeholder="例：我最近最常逃避什麼？幫我整理人生提醒金句與晚課建議" class="w-full rounded-xl border border-line bg-paper/60 p-3 text-[0.9em]"></textarea>
+        <button id="btn-ai-ask" type="button" class="w-full py-2.5 rounded-xl bg-caramel text-white font-bold text-[0.9em]">AI 查詢並整理</button>
+        <div id="ai-ask-output" class="rounded-xl border border-line bg-paper/60 p-3 text-[0.88em] whitespace-pre-wrap break-words text-ink">尚未提問。</div>
       </div>
     </section>
 
@@ -177,19 +239,20 @@
     </section>
   </main>
 
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 border-t border-line px-2 py-2">
-    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
-      <button type="button" data-tab="morning" class="nav-btn py-2 rounded-xl text-[0.78em] font-bold">🌅 早課</button>
-      <button type="button" data-tab="day" class="nav-btn py-2 rounded-xl text-[0.78em] font-bold">☀️ 校準</button>
-      <button type="button" data-tab="evening" class="nav-btn py-2 rounded-xl text-[0.78em] font-bold">🌙 晚課</button>
-      <button type="button" data-tab="game" class="nav-btn py-2 rounded-xl text-[0.78em] font-bold">🎯 驗證</button>
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 border-t border-line px-1.5 py-2">
+    <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
+      <button type="button" data-tab="morning" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">🌅 早課</button>
+      <button type="button" data-tab="day" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">☀️ 校準</button>
+      <button type="button" data-tab="evening" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">🌙 晚課</button>
+      <button type="button" data-tab="game" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">🎯 驗證</button>
+      <button type="button" data-tab="search" class="nav-btn py-2 rounded-xl text-[0.74em] font-bold">🔍 搜尋</button>
     </div>
   </nav>
 
   <script>
     const STORAGE_KEY = 'reset_journal_v2_state';
     const CFG_KEY = 'reset_journal_v2_cfg';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwRrK0wKkxc5exgqG-RL2WQAi3Gv7n8i0PNF7_93qVy2d9v_ZTcOg5XJgNH-MxdLYFG/exec';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwLWYI2XtGyzahfOaziGHTg0brt2OLTE7f1a7yHTgdb7g5kNRqDAQzDUDBlbpVbM0fo/exec';
     const BUCKET_KEYS = ['thought_rectification', 'life_capsule', 'wisdom_quotes'];
 
     function todayStr() {
@@ -201,9 +264,10 @@
     const defaultState = {
       fontSize: 'lg',
       currentTab: 'morning',
+      blueprint: { identity: '', visionText: '', visionImages: [] },
       today: {
         date: todayStr(),
-        morning: { identity: '', visionText: '', visionImages: [] },
+        carriedSuggestion: '',
         checkins: [
           { time: '11:00', evade: '', direction: '', aliveMoment: '' },
           { time: '15:15', evade: '', direction: '', aliveMoment: '' },
@@ -222,6 +286,8 @@
     let prevTab = 'morning';
     let syncTimer = null;
     let isAnalyzing = false;
+    let isEditingBlueprint = false;
+    let currentSearchScope = 'all';
 
     function normalizeAttachment(att) {
       if (!att || !att.viewUrl) return null;
@@ -276,16 +342,47 @@
       return { category: 'life_capsule', title: '生活片段', summary: t };
     }
 
+    function hydrateState(raw) {
+      const p = raw || {};
+      const merged = { ...structuredClone(defaultState), ...p };
+      const legacyMorning = p.today?.morning || {};
+      const bp = p.blueprint || {};
+      merged.blueprint = {
+        identity: String(bp.identity || legacyMorning.identity || '').trim(),
+        visionText: String(bp.visionText || legacyMorning.visionText || '').trim(),
+        visionImages: Array.isArray(bp.visionImages) ? bp.visionImages : (Array.isArray(legacyMorning.visionImages) ? legacyMorning.visionImages : [])
+      };
+      merged.today = {
+        ...structuredClone(defaultState.today),
+        ...(p.today || {}),
+        carriedSuggestion: String(p.today?.carriedSuggestion || '').trim(),
+        checkins: Array.isArray(p.today?.checkins) && p.today.checkins.length ? p.today.checkins : structuredClone(defaultState.today.checkins),
+        evening: { ...structuredClone(defaultState.today.evening), ...(p.today?.evening || {}) }
+      };
+      merged.tasks = Array.isArray(p.tasks) ? p.tasks : structuredClone(defaultState.tasks);
+      merged.errors = Array.isArray(p.errors) ? p.errors : [];
+      merged.history = Array.isArray(p.history) ? p.history : [];
+      merged.buckets = normalizeBuckets(p.buckets);
+      if (merged.today.date !== todayStr()) merged.today.date = todayStr();
+      return merged;
+    }
+
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
-        const p = JSON.parse(raw);
-        const merged = { ...structuredClone(defaultState), ...p };
-        merged.buckets = normalizeBuckets(p.buckets);
-        if (merged.today.date !== todayStr()) merged.today.date = todayStr();
-        return merged;
+        return hydrateState(JSON.parse(raw));
       } catch { return structuredClone(defaultState); }
+    }
+
+    function getPreviousSuggestion() {
+      const t = todayStr();
+      const hist = (state.history || [])
+        .filter(h => h && h.suggestion && h.date !== t)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      if (hist.length) return { date: hist[0].date, text: hist[0].suggestion };
+      if (state.today?.evening?.suggestion) return { date: '今日晚課', text: state.today.evening.suggestion };
+      return null;
     }
 
     function toast(msg) {
@@ -381,8 +478,8 @@
         const doc = await callGas({ action: 'loadState' });
         const remote = doc && doc.state;
         if (remote && Object.keys(remote).length) {
-          state = remote.encrypted && cfg.passphrase ? await decryptState(remote, cfg.passphrase) : { ...defaultState, ...remote };
-          state.buckets = normalizeBuckets(state.buckets);
+          const decrypted = remote.encrypted && cfg.passphrase ? await decryptState(remote, cfg.passphrase) : remote;
+          state = hydrateState(decrypted);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
         }
@@ -413,6 +510,7 @@
       if (tab !== 'history' && tab !== 'settings') { prevTab = tab; state.currentTab = tab; }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('bg-forest-light', b.dataset.tab === tab));
+      if (tab === 'search') renderSearchResults();
     }
 
     function addBucketEntry(category, entry) {
@@ -439,11 +537,104 @@
       return true;
     }
 
+    function collectSearchItems() {
+      const items = [];
+      const bp = state.blueprint || {};
+      if (bp.identity || bp.visionText) {
+        items.push({ scope: 'morning', label: '早課 · 願景重塑', text: `${bp.identity || ''} ${bp.visionText || ''}`.trim() });
+      }
+      if (state.today?.carriedSuggestion) {
+        items.push({ scope: 'morning', label: '早課 · 承接暗示', text: state.today.carriedSuggestion });
+      }
+      (state.tasks || []).forEach(t => {
+        items.push({ scope: 'morning', label: `早課 · 核心任務 (${t.done ? '完成' : '未完成'})`, text: `${t.text} [權重 ${t.weight || 1}]` });
+      });
+      (state.today?.checkins || []).forEach(c => {
+        const txt = `逃避：${c.evade || ''}｜方向：${c.direction || ''}｜活著：${c.aliveMoment || ''}`;
+        if (c.evade || c.direction || c.aliveMoment) {
+          items.push({ scope: 'day', label: `校準 · ${c.time}`, text: txt });
+        }
+      });
+      const ev = state.today?.evening || {};
+      if (ev.boundary || ev.direction || ev.acceptance || ev.suggestion) {
+        items.push({
+          scope: 'evening',
+          label: '晚課 · 今日宣言',
+          text: `底線：${ev.boundary || ''}｜方向：${ev.direction || ''}｜接納：${ev.acceptance || ''}｜暗示：${ev.suggestion || ''}`
+        });
+      }
+      (state.errors || []).forEach(e => {
+        items.push({ scope: 'evening', label: '晚課 · 錯誤精煉', text: `場景：${e.scene || ''}｜應對：${e.response || ''}｜核心：${e.keyPrinciple || ''}` });
+      });
+      (state.history || []).forEach(h => {
+        items.push({ scope: 'evening', label: `歷史 · ${h.date}`, text: `底線：${h.boundary || ''}｜方向：${h.direction || ''}｜暗示：${h.suggestion || ''}` });
+      });
+      const bucketNames = {
+        thought_rectification: '念頭行為整流區',
+        life_capsule: '生命歷程濃縮盒',
+        wisdom_quotes: '人生提醒金句庫'
+      };
+      BUCKET_KEYS.forEach(k => {
+        (state.buckets?.[k] || []).forEach(x => {
+          items.push({ scope: 'game', label: `驗證 · ${bucketNames[k]}`, text: `${x.title || ''}：${x.summary || ''}` });
+        });
+      });
+      return items;
+    }
+
+    function renderSearchResults() {
+      const kw = (document.getElementById('search-keyword')?.value || '').trim().toLowerCase();
+      const list = collectSearchItems().filter(item => {
+        const scopeOk = currentSearchScope === 'all' || item.scope === currentSearchScope;
+        const kwOk = !kw || item.label.toLowerCase().includes(kw) || item.text.toLowerCase().includes(kw);
+        return scopeOk && kwOk;
+      });
+      const box = document.getElementById('search-results');
+      if (!list.length) {
+        box.innerHTML = `<div class="text-muted text-[0.84em]">查無符合條件的紀錄。</div>`;
+        return;
+      }
+      box.innerHTML = list.map(item =>
+        `<div class="rounded-xl border border-line bg-white p-2.5 text-[0.85em] space-y-0.5 break-words">
+          <div class="text-[0.76em] font-bold text-forest">${escapeHtml(item.label)}</div>
+          <div>${escapeHtml(item.text)}</div>
+        </div>`
+      ).join('');
+    }
+
+    function buildLocalAiSummary(question) {
+      const items = collectSearchItems();
+      const tokens = question.toLowerCase().split(/[\s,，。？?！!、]+/).filter(Boolean);
+      const matched = tokens.length
+        ? items.filter(i => tokens.some(t => i.text.toLowerCase().includes(t) || i.label.toLowerCase().includes(t)))
+        : items.slice(0, 8);
+      const pick = (matched.length ? matched : items).slice(0, 8);
+      if (!pick.length) return '目前 App 內尚無可整理的紀錄。';
+      return `【本機彙整回覆】針對「${question}」，找到 ${pick.length} 筆相關紀錄：\n` +
+        pick.map(p => `• [${p.label}] ${p.text}`).join('\n');
+    }
+
     function renderAll() {
       document.body.className = `font-${state.fontSize || 'lg'} min-h-screen flex flex-col`;
-      document.getElementById('morning-identity').value = state.today.morning.identity || '';
-      document.getElementById('morning-vision-text').value = state.today.morning.visionText || '';
-      document.getElementById('vision-gallery').innerHTML = (state.today.morning.visionImages || []).map(img =>
+
+      const prevSug = getPreviousSuggestion();
+      document.getElementById('prev-suggestion-meta').textContent = prevSug ? `來源：${prevSug.date}` : '無紀錄';
+      document.getElementById('prev-suggestion-text').textContent = prevSug ? prevSug.text : '尚無前一晚的睡前暗示。';
+      document.getElementById('morning-carried-suggestion').value = state.today.carriedSuggestion || '';
+
+      const bp = state.blueprint || {};
+      const hasBp = Boolean(bp.identity || bp.visionText || (bp.visionImages && bp.visionImages.length));
+      document.getElementById('bp-view-identity').textContent = bp.identity || '尚未設定';
+      document.getElementById('bp-view-vision').textContent = bp.visionText || '尚未設定';
+      document.getElementById('bp-view-gallery').innerHTML = (bp.visionImages || []).map(img =>
+        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-line bg-white p-2 text-[0.78em] truncate">${escapeHtml(img.name)}</a>`
+      ).join('');
+      document.getElementById('blueprint-edit').classList.toggle('hidden', hasBp && !isEditingBlueprint);
+      document.getElementById('btn-toggle-blueprint-edit').textContent = (hasBp && !isEditingBlueprint) ? '修改' : '收合';
+
+      document.getElementById('morning-identity').value = bp.identity || '';
+      document.getElementById('morning-vision-text').value = bp.visionText || '';
+      document.getElementById('vision-gallery').innerHTML = (bp.visionImages || []).map(img =>
         `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-line bg-paper p-2 text-[0.78em] truncate">${escapeHtml(img.name)}</a>`
       ).join('');
 
@@ -484,7 +675,9 @@
           <span class="text-[0.75em] px-2 py-0.5 rounded-full bg-caramel-light text-caramel font-bold shrink-0">權重 ${Number(t.weight || 1)}</span>
         </div>`
       ).join('');
-      document.getElementById('task-rate-badge').textContent = `加權完成率 ${getWeightedRate()}%`;
+      const rateText = `加權完成率 ${getWeightedRate()}%`;
+      document.getElementById('task-rate-badge').textContent = rateText;
+      document.getElementById('morning-task-rate-badge').textContent = rateText;
 
       const renderBucket = (key, arr) => {
         const el = document.getElementById(`bucket-${key}`);
@@ -517,8 +710,11 @@
           <div class="font-bold text-forest">${escapeHtml(h.date)} · 完成率 ${Number(h.rate || 0)}%</div>
           <p><b>底線：</b>${escapeHtml(h.boundary || '')}</p>
           <p><b>方向：</b>${escapeHtml(h.direction || '')}</p>
+          ${h.suggestion ? `<p><b>睡前暗示：</b>${escapeHtml(h.suggestion)}</p>` : ''}
         </div>`
       ).join('');
+
+      renderSearchResults();
     }
 
     function init() {
@@ -530,8 +726,31 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       document.querySelectorAll('.font-btn').forEach(b => b.addEventListener('click', () => { state.fontSize = b.dataset.font; renderAll(); debounceSync(); }));
 
-      document.getElementById('morning-identity').addEventListener('input', e => { state.today.morning.identity = e.target.value; debounceSync(); });
-      document.getElementById('morning-vision-text').addEventListener('input', e => { state.today.morning.visionText = e.target.value; debounceSync(); });
+      document.getElementById('btn-apply-suggestion').addEventListener('click', () => {
+        const prev = getPreviousSuggestion();
+        if (!prev?.text) return toast('目前沒有可帶入的睡前暗示');
+        state.today.carriedSuggestion = prev.text;
+        renderAll();
+        debounceSync();
+        toast(`已帶入 ${prev.date} 睡前暗示`);
+      });
+      document.getElementById('morning-carried-suggestion').addEventListener('input', e => {
+        state.today.carriedSuggestion = e.target.value;
+        debounceSync();
+      });
+
+      document.getElementById('btn-toggle-blueprint-edit').addEventListener('click', () => {
+        isEditingBlueprint = !isEditingBlueprint;
+        renderAll();
+      });
+      document.getElementById('morning-identity').addEventListener('input', e => { state.blueprint.identity = e.target.value; debounceSync(); });
+      document.getElementById('morning-vision-text').addEventListener('input', e => { state.blueprint.visionText = e.target.value; debounceSync(); });
+      document.getElementById('btn-save-blueprint').addEventListener('click', async () => {
+        isEditingBlueprint = false;
+        renderAll();
+        await syncPush();
+        toast('已儲存長期願景設定');
+      });
 
       document.getElementById('btn-upload-vision').addEventListener('click', async () => {
         const f = document.getElementById('vision-image-input').files[0];
@@ -539,12 +758,14 @@
         try {
           const b64 = await fileToBase64(f);
           const info = await callGas({ action: 'uploadMedia', fileName: f.name, mimeType: f.type, base64Data: b64 });
-          state.today.morning.visionImages.push(info);
+          state.blueprint.visionImages.push(info);
           renderAll(); await syncPush(); toast('願景圖已上傳至 Drive');
         } catch (err) {
           toast(`上傳失敗：${err.message || err}`);
         }
       });
+
+      document.getElementById('btn-go-morning-tasks').addEventListener('click', () => switchTab('morning'));
 
       document.getElementById('checkins-container').addEventListener('input', e => {
         if (!e.target.classList.contains('ci-input')) return;
@@ -563,7 +784,13 @@
       });
 
       document.getElementById('btn-save-history').addEventListener('click', async () => {
-        const rec = { date: todayStr(), boundary: state.today.evening.boundary, direction: state.today.evening.direction, rate: getWeightedRate() };
+        const rec = {
+          date: todayStr(),
+          boundary: state.today.evening.boundary,
+          direction: state.today.evening.direction,
+          suggestion: state.today.evening.suggestion,
+          rate: getWeightedRate()
+        };
         const idx = state.history.findIndex(h => h.date === rec.date);
         if (idx >= 0) state.history[idx] = rec; else state.history.unshift(rec);
         renderAll(); await syncPush(); toast('已保存今日紀錄');
@@ -681,6 +908,46 @@
           isAnalyzing = false;
           btn.disabled = false;
           btn.textContent = '分析並歸類';
+        }
+      });
+
+      document.getElementById('search-keyword').addEventListener('input', renderSearchResults);
+      document.getElementById('search-scope-bar').addEventListener('click', e => {
+        const btn = e.target.closest('.scope-btn');
+        if (!btn) return;
+        currentSearchScope = btn.dataset.scope;
+        document.querySelectorAll('.scope-btn').forEach(b => {
+          const active = b.dataset.scope === currentSearchScope;
+          b.className = `scope-btn px-3 py-1 rounded-full text-[0.8em] ${active ? 'bg-forest text-white font-bold' : 'border border-line bg-white text-ink'}`;
+        });
+        renderSearchResults();
+      });
+
+      document.getElementById('btn-ai-ask').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-ai-ask');
+        const out = document.getElementById('ai-ask-output');
+        const question = document.getElementById('ai-ask-input').value.trim();
+        if (!question) return toast('請先輸入想詢問的問題');
+        btn.disabled = true;
+        btn.textContent = '整理中...';
+        try {
+          const digest = collectSearchItems().slice(0, 40).map(i => `[${i.label}] ${i.text}`).join('\n');
+          const res = await callGas({
+            action: 'analyzeEntry',
+            payload: {
+              mode: 'query_journal',
+              text: `問題：${question}\n\n以下為 App 內紀錄摘要：\n${digest}`
+            }
+          });
+          out.textContent = res?.summary || res?.answer || res?.title || JSON.stringify(res, null, 2);
+          toast('AI 已完成資料整理');
+        } catch (err) {
+          console.warn('ai-ask fallback:', err);
+          out.textContent = buildLocalAiSummary(question);
+          toast('後端未啟用 query_journal，已改用本機彙整');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'AI 查詢並整理';
         }
       });
 
