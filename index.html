@@ -14,9 +14,9 @@
       theme: {
         extend: {
           colors: {
-            paper: '#EDF5FF', card: '#FFFFFF', ink: '#0F2942', muted: '#52708C',
-            forest: '#0284C7', 'forest-light': '#E0F2FE',
-            caramel: '#D97706', 'caramel-light': '#FEF3C7', line: '#C7DDF2',
+            paper: '#06101E', card: '#0C1E33', ink: '#F0F7FF', muted: '#93B2CE',
+            forest: '#38BDF8', 'forest-light': '#0B2A46',
+            caramel: '#F59E0B', 'caramel-light': '#2F210D', line: '#1D3A59',
           },
           fontFamily: { sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'] },
         },
@@ -25,19 +25,21 @@
   </script>
   <style>
     :root {
-      --blue-sky: rgba(14, 165, 233, 0.16);
-      --blue-ice: rgba(125, 211, 252, 0.28);
-      --white-beam: rgba(255, 255, 255, 0.72);
+      --flow-blue: rgba(14, 165, 233, 0.34);
+      --flow-cyan: rgba(56, 189, 248, 0.24);
+      --flow-gold: rgba(245, 158, 11, 0.28);
+      --flow-amber: rgba(251, 191, 36, 0.18);
     }
     html, body {
-      background-color: #EAF4FF;
+      background-color: #040B14;
       background-image:
-        radial-gradient(ellipse 85% 48% at 50% -4%, var(--white-beam), transparent 64%),
-        radial-gradient(circle at 85% 14%, var(--blue-ice), transparent 46%),
-        radial-gradient(circle at 14% 38%, var(--blue-sky), transparent 50%),
-        linear-gradient(180deg, #F3F9FF 0%, #E3F0FC 55%, #EFF6FF 100%);
+        radial-gradient(ellipse 110% 55% at 20% 52%, var(--flow-blue), transparent 62%),
+        radial-gradient(ellipse 95% 48% at 78% 42%, var(--flow-cyan), transparent 60%),
+        radial-gradient(ellipse 120% 42% at 55% 92%, var(--flow-gold), transparent 62%),
+        radial-gradient(circle at 86% 14%, var(--flow-amber), transparent 45%),
+        linear-gradient(175deg, #030912 0%, #071A2F 48%, #051120 78%, #1A1207 100%);
       background-attachment: fixed;
-      color: #0F2942;
+      color: #F0F7FF;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
       font-family: "Noto Sans TC", Inter, system-ui, sans-serif;
@@ -47,63 +49,56 @@
     body.font-lg { font-size: 18px; }
 
     .crystal-field { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    .tech-grid {
-      position: absolute; inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.72) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.72) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(ellipse at 50% 25%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.28) 82%);
-      -webkit-mask-image: radial-gradient(ellipse at 50% 25%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.28) 82%);
+    .flow-ribbon {
+      position: absolute; left: -20%; width: 140%; height: 220px; border-radius: 999px;
+      filter: blur(28px); opacity: 0.55; animation: ribbonWave 12s ease-in-out infinite;
     }
-    .dawn-ray {
-      position: absolute; top: -18%; left: 50%; width: 135vw; height: 56vh;
-      transform: translateX(-50%) rotate(-6deg);
-      background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(186,230,253,0.28) 52%, transparent 100%);
-      filter: blur(22px);
-    }
+    .ribbon-1 { top: 26%; transform: rotate(-11deg); background: linear-gradient(90deg, transparent, rgba(56,189,248,0.42), rgba(254,240,138,0.34), transparent); }
+    .ribbon-2 { top: 64%; transform: rotate(-7deg); background: linear-gradient(90deg, transparent, rgba(14,165,233,0.32), rgba(245,158,11,0.44), transparent); animation-delay: -5s; }
+    @keyframes ribbonWave { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-10deg); } 50% { transform: translate3d(3%, -14px, 0) rotate(-8deg); } }
+
     .crystal-shard {
-      position: absolute; opacity: 0.42;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      position: absolute; opacity: 0.34;
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      box-shadow: inset 0 0 20px rgba(254, 243, 199, 0.14);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       animation: crystalDrift 15s ease-in-out infinite;
     }
-    .shard-1 { width: 240px; height: 240px; top: 7%; left: -62px; background: linear-gradient(135deg, rgba(255,255,255,0.65), rgba(56,189,248,0.14), transparent); clip-path: polygon(50% 0%, 96% 28%, 78% 95%, 18% 82%, 4% 34%); }
-    .shard-2 { width: 210px; height: 210px; top: 22%; right: -66px; background: linear-gradient(155deg, rgba(255,255,255,0.7), rgba(14,165,233,0.12), transparent); clip-path: polygon(22% 4%, 92% 18%, 84% 88%, 12% 96%, 0% 45%); animation-delay: -4s; }
-    .shard-3 { width: 170px; height: 170px; top: 56%; left: -46px; background: linear-gradient(125deg, rgba(255,255,255,0.6), rgba(2,132,199,0.12), transparent); clip-path: polygon(50% 2%, 100% 50%, 50% 98%, 0% 50%); animation-delay: -8s; }
-    .shard-4 { width: 250px; height: 185px; bottom: 12%; right: -52px; background: linear-gradient(140deg, rgba(255,255,255,0.65), rgba(186,230,253,0.18), transparent); clip-path: polygon(14% 12%, 88% 0%, 100% 72%, 34% 100%, 0% 56%); animation-delay: -11s; }
-    .shard-5 { width: 116px; height: 116px; top: 41%; left: 58%; background: linear-gradient(135deg, rgba(255,255,255,0.75), transparent); clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%); animation-delay: -6s; }
+    .shard-1 { width: 230px; height: 230px; top: 8%; left: -60px; background: linear-gradient(135deg, rgba(56,189,248,0.22), transparent); clip-path: polygon(50% 0%, 96% 28%, 78% 95%, 18% 82%, 4% 34%); }
+    .shard-2 { width: 200px; height: 200px; top: 24%; right: -64px; background: linear-gradient(155deg, rgba(245,158,11,0.22), transparent); clip-path: polygon(22% 4%, 92% 18%, 84% 88%, 12% 96%, 0% 45%); animation-delay: -4s; }
+    .shard-3 { width: 165px; height: 165px; top: 58%; left: -46px; background: linear-gradient(125deg, rgba(125,211,252,0.2), transparent); clip-path: polygon(50% 2%, 100% 50%, 50% 98%, 0% 50%); animation-delay: -8s; }
+    .shard-4 { width: 245px; height: 180px; bottom: 12%; right: -52px; background: linear-gradient(140deg, rgba(251,191,36,0.2), transparent); clip-path: polygon(14% 12%, 88% 0%, 100% 72%, 34% 100%, 0% 56%); animation-delay: -11s; }
+    .shard-5 { width: 112px; height: 112px; top: 42%; left: 58%; background: linear-gradient(135deg, rgba(254,243,199,0.22), transparent); clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%); animation-delay: -6s; }
     @keyframes crystalDrift { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -12px, 0) rotate(5deg); } }
 
-    .brand-gradient { background: linear-gradient(115deg, #0369A1 0%, #0284C7 52%, #0F766E 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .glass-header { background: rgba(244, 249, 255, 0.84); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border-bottom: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 8px 24px rgba(2, 132, 199, 0.08); }
-    .journal-card { position: relative; overflow: hidden; background: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 248, 255, 0.78) 100%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 12px 30px rgba(15, 41, 66, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1); border-radius: 1.35rem; transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
-    .journal-card::before { content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), rgba(56, 189, 248, 0.75), transparent); pointer-events: none; }
-    .journal-card:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 16px 36px rgba(2, 132, 199, 0.14); }
-    .cue-card { background: linear-gradient(135deg, rgba(255, 251, 235, 0.92) 0%, rgba(240, 249, 255, 0.86) 100%); border: 1px solid rgba(255, 255, 255, 0.95); border-left: 5px solid #0284C7; }
-    .dark-field { background-color: rgba(255, 255, 255, 0.92); border-color: #BDD7EE; color: #0F2942; }
-    .dark-field::placeholder { color: #708EA8; }
-    .dark-field:focus { outline: none; border-color: #0284C7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16); }
+    .brand-gradient { background: linear-gradient(115deg, #7DD3FC 0%, #FEF08A 55%, #F59E0B 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .glass-header { background: rgba(6, 17, 31, 0.82); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); border-bottom: 1px solid rgba(125, 211, 252, 0.22); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42); }
+    .journal-card { position: relative; overflow: hidden; background: linear-gradient(160deg, rgba(12, 30, 51, 0.86) 0%, rgba(7, 18, 33, 0.82) 100%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(125, 211, 252, 0.24); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(254, 243, 199, 0.16); border-radius: 1.35rem; transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+    .journal-card::before { content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.7), rgba(251, 191, 36, 0.75), transparent); pointer-events: none; }
+    .journal-card:hover { transform: translateY(-2px); border-color: rgba(251, 191, 36, 0.5); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.46), 0 0 24px rgba(56, 189, 248, 0.14); }
+    .cue-card { background: linear-gradient(135deg, rgba(45, 31, 11, 0.86) 0%, rgba(11, 26, 45, 0.86) 100%); border: 1px solid rgba(251, 191, 36, 0.36); border-left: 5px solid #F59E0B; }
+    .dark-field { background-color: rgba(4, 12, 22, 0.84); border-color: rgba(125, 211, 252, 0.28); color: #F0F7FF; }
+    .dark-field::placeholder { color: #7C9BB8; }
+    .dark-field:focus { outline: none; border-color: rgba(251, 191, 36, 0.78); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16); }
     .btn-pop { position: relative; overflow: hidden; transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease; }
-    .btn-pop::after { content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: skewX(-22deg); transition: left 0.48s ease; pointer-events: none; }
+    .btn-pop::after { content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent); transform: skewX(-22deg); transition: left 0.48s ease; pointer-events: none; }
     .btn-pop:hover::after { left: 160%; }
     .btn-pop:active { transform: scale(0.96); }
-    .btn-forest-grad { background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%); box-shadow: 0 8px 18px rgba(2, 132, 199, 0.25); color: #FFFFFF; }
-    .btn-caramel-grad { background: linear-gradient(135deg, #0284C7 0%, #38BDF8 100%); box-shadow: 0 8px 18px rgba(56, 189, 248, 0.25); color: #FFFFFF; }
-    .rate-pill { background: linear-gradient(135deg, #E0F2FE 0%, #FFFFFF 100%); border: 1px solid #7DD3FC; color: #0369A1; animation: softPulse 3.2s ease-in-out infinite; }
-    @keyframes softPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.18); } 50% { box-shadow: 0 0 0 7px rgba(2, 132, 199, 0); } }
+    .btn-forest-grad { background: linear-gradient(135deg, #0284C7 0%, #38BDF8 100%); box-shadow: 0 8px 20px rgba(14, 165, 233, 0.32); color: #04101D; }
+    .btn-caramel-grad { background: linear-gradient(135deg, #D97706 0%, #FBBF24 100%); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.32); color: #161005; }
+    .rate-pill { background: linear-gradient(135deg, rgba(12, 74, 110, 0.72) 0%, rgba(120, 53, 15, 0.65) 100%); border: 1px solid rgba(251, 191, 36, 0.45); color: #FEF08A; animation: softPulse 3.2s ease-in-out infinite; }
+    @keyframes softPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.24); } 50% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); } }
     .tab-panel:not(.hidden) { animation: tabFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes tabFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .dock-nav { background: rgba(244, 249, 255, 0.88); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border-top: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 -8px 24px rgba(2, 132, 199, 0.1); }
-    .nav-btn { transition: all 0.2s ease; color: #4A6A88; }
-    .nav-btn.is-active { background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%); color: #FFFFFF; transform: translateY(-3px); box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28); }
-    @media (prefers-reduced-motion: reduce) { .crystal-shard, .journal-card, .btn-pop, .nav-btn, .rate-pill, .tab-panel:not(.hidden) { animation: none !important; transition: none !important; } }
+    .dock-nav { background: rgba(6, 17, 31, 0.88); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); border-top: 1px solid rgba(125, 211, 252, 0.24); box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.44); }
+    .nav-btn { transition: all 0.2s ease; color: #93B2CE; }
+    .nav-btn.is-active { background: linear-gradient(135deg, #0284C7 0%, #F59E0B 100%); color: #04101D; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.32); }
+    @media (prefers-reduced-motion: reduce) { .flow-ribbon, .crystal-shard, .journal-card, .btn-pop, .nav-btn, .rate-pill, .tab-panel:not(.hidden) { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body class="font-lg min-h-screen flex flex-col">
   <div class="crystal-field" aria-hidden="true">
-    <div class="dawn-ray"></div><div class="tech-grid"></div>
+    <div class="flow-ribbon ribbon-1"></div><div class="flow-ribbon ribbon-2"></div>
     <div class="crystal-shard shard-1"></div><div class="crystal-shard shard-2"></div><div class="crystal-shard shard-3"></div><div class="crystal-shard shard-4"></div><div class="crystal-shard shard-5"></div>
   </div>
   <header class="sticky top-0 z-30 glass-header px-4 py-3">
@@ -111,39 +106,39 @@
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="min-w-0">
           <h1 class="text-[1.18em] font-extrabold flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-300 text-white text-[0.95em] shadow-sm">📓</span>
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-amber-400 text-slate-950 text-[0.95em] shadow-sm">📓</span>
             <span class="brand-gradient">一日重置手札</span>
           </h1>
           <p id="today-date" class="text-[0.78em] text-muted mt-0.5 pl-10"></p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-sync" type="button" class="btn-pop px-2.5 py-2 rounded-xl bg-white/90 border border-line text-[0.78em] font-bold text-forest">同步</button>
-          <button id="btn-settings" type="button" class="btn-pop px-2.5 py-2 rounded-xl bg-white/90 border border-line text-[0.78em] font-medium text-ink">設定</button>
+          <button id="btn-sync" type="button" class="btn-pop px-2.5 py-2 rounded-xl bg-sky-500/15 border border-sky-300/35 text-[0.78em] font-bold text-sky-200">同步</button>
+          <button id="btn-settings" type="button" class="btn-pop px-2.5 py-2 rounded-xl bg-white/10 border border-white/15 text-[0.78em] font-medium text-ink">設定</button>
           <button id="btn-history" type="button" class="btn-pop btn-forest-grad px-3 py-2 rounded-xl text-[0.78em] font-extrabold">歷史</button>
         </div>
       </div>
       <div class="flex items-center justify-between gap-2 text-[0.76em]">
-        <div class="flex items-center gap-1 bg-white/85 border border-line p-1 rounded-xl shrink-0">
+        <div class="flex items-center gap-1 bg-white/5 border border-white/15 p-1 rounded-xl shrink-0">
           <button type="button" data-font="sm" class="font-btn btn-pop px-2 py-0.5 rounded-lg text-ink">小</button>
           <button type="button" data-font="md" class="font-btn btn-pop px-2 py-0.5 rounded-lg text-ink">中</button>
           <button type="button" data-font="lg" class="font-btn btn-pop px-2 py-0.5 rounded-lg text-ink">大</button>
         </div>
-        <span id="sync-status" class="px-2.5 py-1 rounded-full bg-white/90 border border-line text-forest font-medium truncate">● 本地就緒</span>
+        <span id="sync-status" class="px-2.5 py-1 rounded-full bg-sky-950/80 border border-amber-300/30 text-amber-200 font-medium truncate">● 本地就緒</span>
       </div>
     </div>
   </header>
-  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-sky-950 text-white px-4 py-2.5 rounded-2xl text-[0.84em] shadow-xl max-w-[90vw] text-center break-words border border-sky-300/40"></div>
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-[#09213B] to-[#36240B] text-amber-100 px-4 py-2.5 rounded-2xl text-[0.84em] shadow-2xl max-w-[90vw] text-center break-words border border-amber-300/40"></div>
   <main class="relative z-10 flex-1 w-full max-w-xl mx-auto px-4 pt-5 pb-28 space-y-5">
     <section id="tab-morning" class="tab-panel space-y-4">
       <div class="journal-card cue-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2"><h2 class="text-[1em] font-extrabold text-forest flex items-center gap-1.5"><span>🌅</span> 前一晚睡前暗示</h2><span id="prev-suggestion-meta" class="text-[0.75em] px-2 py-0.5 rounded-full bg-white/90 text-muted">無紀錄</span></div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-[1em] font-extrabold text-amber-300 flex items-center gap-1.5"><span>🌅</span> 前一晚睡前暗示</h2><span id="prev-suggestion-meta" class="text-[0.75em] px-2 py-0.5 rounded-full bg-white/10 text-muted">無紀錄</span></div>
         <p id="prev-suggestion-text" class="text-[0.92em] text-ink whitespace-pre-wrap break-words">尚無前一晚的睡前暗示。</p>
         <div class="flex gap-2"><button id="btn-apply-suggestion" type="button" class="btn-pop btn-caramel-grad px-3.5 py-1.5 rounded-xl text-[0.8em] font-extrabold">帶入今日早課</button></div>
         <textarea id="morning-carried-suggestion" rows="2" placeholder="今日早課承接的睡前暗示……" class="dark-field w-full rounded-xl border p-2.5 text-[0.9em]"></textarea>
       </div>
       <div class="journal-card p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2"><div><h2 class="text-[1.1em] font-extrabold text-forest">早課：重塑與願景版（長期設定）</h2><p class="text-[0.76em] text-muted">不需每天重寫，有需要再點「修改」。</p></div><button id="btn-toggle-blueprint-edit" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-line bg-white/90 text-forest text-[0.8em] font-bold shrink-0">修改</button></div>
-        <div id="blueprint-view" class="rounded-xl border border-line bg-white/80 p-3 space-y-2 text-[0.9em] break-words"><div><span class="text-muted text-[0.8em]">核心身分：</span><span id="bp-view-identity" class="font-bold text-forest">尚未設定</span></div><div><span class="text-muted text-[0.8em]">願景文字：</span><p id="bp-view-vision" class="whitespace-pre-wrap mt-0.5 text-ink">尚未設定</p></div><div id="bp-view-gallery" class="grid grid-cols-2 gap-2 pt-1"></div></div>
+        <div class="flex items-center justify-between gap-2"><div><h2 class="text-[1.1em] font-extrabold text-sky-200">早課：重塑與願景版（長期設定）</h2><p class="text-[0.76em] text-muted">不需每天重寫，有需要再點「修改」。</p></div><button id="btn-toggle-blueprint-edit" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-sky-300/35 bg-sky-950/70 text-sky-200 text-[0.8em] font-bold shrink-0">修改</button></div>
+        <div id="blueprint-view" class="rounded-xl border border-white/12 bg-black/30 p-3 space-y-2 text-[0.9em] break-words"><div><span class="text-muted text-[0.8em]">核心身分：</span><span id="bp-view-identity" class="font-bold text-amber-200">尚未設定</span></div><div><span class="text-muted text-[0.8em]">願景文字：</span><p id="bp-view-vision" class="whitespace-pre-wrap mt-0.5 text-ink">尚未設定</p></div><div id="bp-view-gallery" class="grid grid-cols-2 gap-2 pt-1"></div></div>
         <div id="blueprint-edit" class="hidden space-y-3 pt-1">
           <input type="text" id="morning-identity" placeholder="我想成為怎樣的人（例：穩定產出且守承諾的人）" class="dark-field w-full rounded-xl border p-3 text-[0.95em]" />
           <textarea id="morning-vision-text" rows="3" placeholder="目標願景版文字（三年後理想的一天）……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea>
@@ -163,51 +158,51 @@
       <div class="journal-card p-4 space-y-3"><h2 class="text-[1.15em] font-extrabold text-ink">🌙 晚課：宣言、接納與暗示</h2><textarea id="evening-boundary" rows="2" placeholder="我不允許我的人生變成……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-direction" rows="2" placeholder="我要往……去。" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-acceptance" rows="2" placeholder="自我接納：今天做得不夠好但願意原諒自己的地方……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-suggestion" rows="2" placeholder="睡前暗示：給明天自己的一句穩定暗示……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><button id="btn-save-history" type="button" class="btn-pop btn-forest-grad w-full py-3 rounded-xl font-extrabold">保存今日重置紀錄</button></div>
       <div class="journal-card p-4 space-y-3"><h3 class="text-[1.05em] font-extrabold text-caramel">✨ 錯誤精煉：下次我可以怎麼做</h3><textarea id="error-raw" rows="2" placeholder="描述今天搞砸或遺憾的事……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><button id="btn-refine-error" type="button" class="btn-pop btn-caramel-grad w-full py-2.5 rounded-xl text-[0.88em] font-extrabold">AI 精煉為三欄卡片</button><div id="error-cards" class="space-y-2"></div></div>
     </section>
-    <section id="tab-game" class="tab-panel hidden space-y-4">
+   <section id="tab-game" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 flex items-center justify-between gap-2 flex-wrap">
         <div><h2 class="text-[1.05em] font-extrabold text-ink">🎯 關：驗證總覽</h2><p class="text-[0.78em] text-muted">今日核心任務已移至「早課」執行與勾選。</p></div>
-        <div class="flex items-center gap-2"><span id="task-rate-badge" class="rate-pill px-2.5 py-1 rounded-full text-[0.82em] font-bold">加權完成率 0%</span><button id="btn-go-morning-tasks" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-line bg-white/90 text-forest text-[0.8em] font-bold">前往早課任務</button></div>
+        <div class="flex items-center gap-2"><span id="task-rate-badge" class="rate-pill px-2.5 py-1 rounded-full text-[0.82em] font-bold">加權完成率 0%</span><button id="btn-go-morning-tasks" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-sky-300/35 bg-sky-950/70 text-sky-200 text-[0.8em] font-bold">前往早課任務</button></div>
       </div>
       <div class="journal-card p-4 space-y-3">
-        <h3 class="text-[1.05em] font-extrabold text-forest">＋ 隨時捕捉（AI 自動歸類三大區）</h3>
+        <h3 class="text-[1.05em] font-extrabold text-sky-200">＋ 隨時捕捉（AI 自動歸類三大區）</h3>
         <textarea id="capture-text" rows="2" placeholder="念頭、想法、事件……" class="dark-field w-full rounded-xl border p-3 text-[0.9em]"></textarea>
         <input id="capture-url" type="url" placeholder="網頁連結（選填）" class="dark-field w-full rounded-xl border px-3 py-2 text-[0.88em]" />
         <div class="space-y-2"><input id="capture-media" type="file" accept="image/*,video/*" class="block w-full text-[0.8em] text-muted" /><button id="btn-capture-ai" type="button" class="btn-pop btn-forest-grad w-full py-2.5 rounded-xl text-[0.9em] font-extrabold">分析並歸類</button></div>
         <div id="buckets-container" class="grid gap-3 pt-2">
-          <div class="rounded-xl bg-amber-50/85 p-3 border border-amber-200"><p class="text-[0.82em] font-bold text-caramel">念頭行為整流區</p><div id="bucket-thought_rectification" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
-          <div class="rounded-xl bg-sky-50/85 p-3 border border-sky-200"><p class="text-[0.82em] font-bold text-forest">生命歷程濃縮盒</p><div id="bucket-life_capsule" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
-          <div class="rounded-xl bg-white/85 p-3 border border-line"><p class="text-[0.82em] font-bold text-ink">人生提醒金句庫</p><div id="bucket-wisdom_quotes" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
+          <div class="rounded-xl bg-amber-950/35 p-3 border border-amber-400/20"><p class="text-[0.82em] font-bold text-amber-300">念頭行為整流區</p><div id="bucket-thought_rectification" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
+          <div class="rounded-xl bg-sky-950/40 p-3 border border-sky-400/20"><p class="text-[0.82em] font-bold text-sky-200">生命歷程濃縮盒</p><div id="bucket-life_capsule" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
+          <div class="rounded-xl bg-white/5 p-3 border border-white/12"><p class="text-[0.82em] font-bold text-ink">人生提醒金句庫</p><div id="bucket-wisdom_quotes" class="space-y-1.5 text-[0.85em] mt-1.5"></div></div>
         </div>
       </div>
     </section>
     <section id="tab-search" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 space-y-3">
-        <h2 class="text-[1.1em] font-extrabold text-forest">🔍 搜尋與分類整理</h2>
+        <h2 class="text-[1.1em] font-extrabold text-sky-200">🔍 搜尋與分類整理</h2>
         <input id="search-keyword" type="search" placeholder="輸入關鍵字（例：睡覺、金句、逃避、願景）……" class="dark-field w-full rounded-xl border px-3 py-2 text-[0.9em]" />
         <div id="search-scope-bar" class="flex flex-wrap gap-1.5 text-[0.8em]">
-          <button type="button" data-scope="all" class="scope-btn btn-pop px-3 py-1 rounded-full bg-forest text-white font-bold">全部</button>
-          <button type="button" data-scope="morning" class="scope-btn btn-pop px-3 py-1 rounded-full border border-line bg-white/90 text-ink">早課</button>
-          <button type="button" data-scope="day" class="scope-btn btn-pop px-3 py-1 rounded-full border border-line bg-white/90 text-ink">校準</button>
-          <button type="button" data-scope="evening" class="scope-btn btn-pop px-3 py-1 rounded-full border border-line bg-white/90 text-ink">晚課</button>
-          <button type="button" data-scope="game" class="scope-btn btn-pop px-3 py-1 rounded-full border border-line bg-white/90 text-ink">驗證</button>
+          <button type="button" data-scope="all" class="scope-btn btn-pop px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold">全部</button>
+          <button type="button" data-scope="morning" class="scope-btn btn-pop px-3 py-1 rounded-full border border-white/15 bg-white/5 text-ink">早課</button>
+          <button type="button" data-scope="day" class="scope-btn btn-pop px-3 py-1 rounded-full border border-white/15 bg-white/5 text-ink">校準</button>
+          <button type="button" data-scope="evening" class="scope-btn btn-pop px-3 py-1 rounded-full border border-white/15 bg-white/5 text-ink">晚課</button>
+          <button type="button" data-scope="game" class="scope-btn btn-pop px-3 py-1 rounded-full border border-white/15 bg-white/5 text-ink">驗證</button>
         </div>
         <div id="search-results" class="space-y-2 max-h-96 overflow-y-auto"></div>
       </div>
       <div class="journal-card p-4 space-y-3">
-        <h3 class="text-[1.05em] font-extrabold text-caramel">✨ AI 詢問 App 內資料</h3>
+        <h3 class="text-[1.05em] font-extrabold text-amber-300">✨ AI 詢問 App 內資料</h3>
         <textarea id="ai-ask-input" rows="2" placeholder="例：我最近最常逃避什麼？幫我整理人生提醒金句與晚課建議" class="dark-field w-full rounded-xl border p-3 text-[0.9em]"></textarea>
         <button id="btn-ai-ask" type="button" class="btn-pop btn-caramel-grad w-full py-2.5 rounded-xl font-extrabold text-[0.9em]">AI 查詢並整理</button>
-        <div id="ai-ask-output" class="rounded-xl border border-line bg-white/85 p-3 text-[0.88em] whitespace-pre-wrap break-words text-ink">尚未提問。</div>
+        <div id="ai-ask-output" class="rounded-xl border border-white/12 bg-black/35 p-3 text-[0.88em] whitespace-pre-wrap break-words text-ink">尚未提問。</div>
       </div>
     </section>
-    <section id="tab-history" class="tab-panel hidden space-y-3"><div class="flex items-center justify-between"><h2 class="text-[1.15em] font-extrabold text-ink">歷史紀錄</h2><button id="btn-back-history" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-line bg-white/90 font-bold text-[0.85em] text-ink">返回</button></div><div id="history-list" class="space-y-3"></div></section>
+    <section id="tab-history" class="tab-panel hidden space-y-3"><div class="flex items-center justify-between"><h2 class="text-[1.15em] font-extrabold text-ink">歷史紀錄</h2><button id="btn-back-history" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-white/15 bg-white/10 font-bold text-[0.85em] text-ink">返回</button></div><div id="history-list" class="space-y-3"></div></section>
     <section id="tab-settings" class="tab-panel hidden space-y-3">
       <div class="journal-card p-4 space-y-3">
         <h2 class="text-[1.15em] font-extrabold text-ink">雲端同步與加密設定</h2>
         <input id="cfg-gas-url" type="url" placeholder="GAS Web App URL" class="dark-field w-full rounded-xl border p-2.5 text-[0.88em]" />
         <input id="cfg-token" type="password" placeholder="ACCESS_TOKEN（選填）" class="dark-field w-full rounded-xl border p-2.5 text-[0.88em]" />
         <input id="cfg-passphrase" type="password" placeholder="主密碼（啟用後存 Drive 前先 AES-GCM 加密）" class="dark-field w-full rounded-xl border p-2.5 text-[0.88em]" />
-        <div class="flex gap-2"><button id="btn-save-cfg" type="button" class="btn-pop btn-forest-grad flex-1 py-2.5 rounded-xl font-extrabold">儲存並同步</button><button id="btn-back-settings" type="button" class="btn-pop px-4 py-2.5 rounded-xl border border-line bg-white/90 font-bold text-ink">返回</button></div>
+        <div class="flex gap-2"><button id="btn-save-cfg" type="button" class="btn-pop btn-forest-grad flex-1 py-2.5 rounded-xl font-extrabold">儲存並同步</button><button id="btn-back-settings" type="button" class="btn-pop px-4 py-2.5 rounded-xl border border-white/15 bg-white/10 font-bold text-ink">返回</button></div>
       </div>
     </section>
   </main>
@@ -566,8 +561,8 @@
         return;
       }
       box.innerHTML = list.map(item =>
-        `<div class="rounded-xl border border-line bg-white/90 p-2.5 text-[0.85em] space-y-0.5 break-words">
-          <div class="text-[0.76em] font-bold text-forest">${escapeHtml(item.label)}</div>
+        `<div class="rounded-xl border border-sky-300/20 bg-black/35 p-2.5 text-[0.85em] space-y-0.5 break-words">
+          <div class="text-[0.76em] font-bold text-sky-200">${escapeHtml(item.label)}</div>
           <div class="text-ink">${escapeHtml(item.text)}</div>
         </div>`
       ).join('');
@@ -598,7 +593,7 @@
       document.getElementById('bp-view-identity').textContent = bp.identity || '尚未設定';
       document.getElementById('bp-view-vision').textContent = bp.visionText || '尚未設定';
       document.getElementById('bp-view-gallery').innerHTML = (bp.visionImages || []).map(img =>
-        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-line bg-white p-2 text-[0.78em] text-forest truncate">${escapeHtml(img.name)}</a>`
+        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-sky-300/25 bg-black/40 p-2 text-[0.78em] text-sky-200 truncate">${escapeHtml(img.name)}</a>`
       ).join('');
       document.getElementById('blueprint-edit').classList.toggle('hidden', hasBp && !isEditingBlueprint);
       document.getElementById('btn-toggle-blueprint-edit').textContent = (hasBp && !isEditingBlueprint) ? '修改' : '收合';
@@ -606,7 +601,7 @@
       document.getElementById('morning-identity').value = bp.identity || '';
       document.getElementById('morning-vision-text').value = bp.visionText || '';
       document.getElementById('vision-gallery').innerHTML = (bp.visionImages || []).map(img =>
-        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-line bg-white p-2 text-[0.78em] text-forest truncate">${escapeHtml(img.name)}</a>`
+        `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-sky-300/25 bg-black/40 p-2 text-[0.78em] text-sky-200 truncate">${escapeHtml(img.name)}</a>`
       ).join('');
 
       const cc = document.getElementById('checkins-container');
@@ -614,12 +609,12 @@
       cc.innerHTML = state.today.checkins.map((c, i) => {
         if (c.evade || c.direction || c.aliveMoment) done++;
         return `
-          <div class="rounded-xl border border-line bg-white/85 p-3 space-y-2">
-            <div class="font-bold text-forest text-[0.9em]">${escapeHtml(c.time)} 校準</div>
+          <div class="rounded-xl border border-white/12 bg-black/30 p-3 space-y-2">
+            <div class="font-bold text-sky-200 text-[0.9em]">${escapeHtml(c.time)} 校準</div>
             <input data-ci="${i}" data-f="evade" value="${escapeHtml(c.evade || '')}" placeholder="我現在在逃避什麼？" class="ci-input dark-field w-full rounded-lg border px-2.5 py-1.5 text-[0.88em]" />
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-ci="${i}" data-dir="want" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='want'?'btn-forest-grad border-transparent':'bg-white text-forest border-line'}">往想要走</button>
-              <button type="button" data-ci="${i}" data-dir="avoid" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='avoid'?'bg-caramel text-white border-transparent':'bg-white text-caramel border-line'}">往討厭走</button>
+              <button type="button" data-ci="${i}" data-dir="want" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='want'?'btn-forest-grad border-transparent':'bg-white/5 text-sky-200 border-sky-300/25'}">往想要走</button>
+              <button type="button" data-ci="${i}" data-dir="avoid" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='avoid'?'btn-caramel-grad border-transparent':'bg-white/5 text-amber-300 border-amber-300/25'}">往討厭走</button>
             </div>
             <input data-ci="${i}" data-f="aliveMoment" value="${escapeHtml(c.aliveMoment || '')}" placeholder="剛過去時段哪一刻有活著的感覺？" class="ci-input dark-field w-full rounded-lg border px-2.5 py-1.5 text-[0.88em]" />
           </div>`;
@@ -632,7 +627,7 @@
       document.getElementById('evening-suggestion').value = state.today.evening.suggestion || '';
 
       document.getElementById('error-cards').innerHTML = (state.errors || []).map(e =>
-        `<div class="rounded-xl border border-line bg-white/90 p-3 text-[0.86em] space-y-1 break-words">
+        `<div class="rounded-xl border border-amber-300/20 bg-black/35 p-3 text-[0.86em] space-y-1 break-words">
           <p><b>場景：</b>${escapeHtml(e.scene || '')}</p>
           <p><b>應對：</b>${escapeHtml(e.response || '')}</p>
           <p><b>核心：</b>${escapeHtml(e.keyPrinciple || '')}</p>
@@ -640,10 +635,10 @@
       ).join('');
 
       document.getElementById('tasks-list').innerHTML = state.tasks.map(t =>
-        `<div class="flex items-center gap-2 p-2.5 rounded-xl border border-line bg-white/90">
-          <input type="checkbox" data-tid="${escapeHtml(t.id)}" class="task-chk w-5 h-5 shrink-0 accent-sky-600" ${t.done ? 'checked' : ''} />
+        `<div class="flex items-center gap-2 p-2.5 rounded-xl border border-white/12 bg-black/30">
+          <input type="checkbox" data-tid="${escapeHtml(t.id)}" class="task-chk w-5 h-5 shrink-0 accent-sky-400" ${t.done ? 'checked' : ''} />
           <span class="flex-1 min-w-0 break-words ${t.done ? 'line-through text-muted' : 'text-ink'}">${escapeHtml(t.text)}</span>
-          <span class="text-[0.75em] px-2 py-0.5 rounded-full bg-caramel-light text-caramel font-bold shrink-0">權重 ${Number(t.weight || 1)}</span>
+          <span class="text-[0.75em] px-2 py-0.5 rounded-full bg-amber-950/80 border border-amber-300/25 text-amber-300 font-bold shrink-0">權重 ${Number(t.weight || 1)}</span>
         </div>`
       ).join('');
       const rateText = `加權完成率 ${getWeightedRate()}%`;
@@ -659,18 +654,18 @@
         el.innerHTML = arr.map((x, idx) => {
           const att = x.attachment;
           const attHtml = att && att.viewUrl
-            ? `<div class="mt-1.5 text-[0.78em] text-forest space-y-0.5">
+            ? `<div class="mt-1.5 text-[0.78em] text-sky-200 space-y-0.5">
                 <a href="${escapeHtml(att.viewUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-medium break-all">查看原檔：${escapeHtml(att.name || '附件')}</a>
                 ${att.folderPath ? `<div class="text-muted text-[0.74em] break-all">路徑：${escapeHtml(att.folderPath)}</div>` : ''}
               </div>`
             : '';
           return `
-            <div class="flex items-start justify-between gap-2 rounded-lg border border-line bg-white p-2.5 break-words">
+            <div class="flex items-start justify-between gap-2 rounded-lg border border-white/12 bg-black/40 p-2.5 break-words">
               <div class="min-w-0 flex-1 text-ink">
                 <b>${escapeHtml(x.title || '')}</b>：${escapeHtml(x.summary || '')}
                 ${attHtml}
               </div>
-              <button type="button" data-bucket="${key}" data-index="${idx}" data-id="${escapeHtml(x.id || '')}" class="btn-del-card btn-pop px-2 py-1 rounded-md border border-line text-[0.76em] text-caramel hover:bg-caramel-light shrink-0">刪除</button>
+              <button type="button" data-bucket="${key}" data-index="${idx}" data-id="${escapeHtml(x.id || '')}" class="btn-del-card btn-pop px-2 py-1 rounded-md border border-amber-300/30 text-[0.76em] text-amber-300 hover:bg-amber-950/70 shrink-0">刪除</button>
             </div>`;
         }).join('');
       };
@@ -678,7 +673,7 @@
 
       document.getElementById('history-list').innerHTML = (state.history || []).map(h =>
         `<div class="journal-card p-3.5 text-[0.88em] space-y-1 break-words">
-          <div class="font-bold text-forest">${escapeHtml(h.date)} · 完成率 ${Number(h.rate || 0)}%</div>
+          <div class="font-bold text-sky-200">${escapeHtml(h.date)} · 完成率 ${Number(h.rate || 0)}%</div>
           <p><b>底線：</b>${escapeHtml(h.boundary || '')}</p>
           <p><b>方向：</b>${escapeHtml(h.direction || '')}</p>
           ${h.suggestion ? `<p><b>睡前暗示：</b>${escapeHtml(h.suggestion)}</p>` : ''}
@@ -810,7 +805,7 @@
         currentSearchScope = btn.dataset.scope;
         document.querySelectorAll('.scope-btn').forEach(b => {
           const active = b.dataset.scope === currentSearchScope;
-          b.className = `scope-btn btn-pop px-3 py-1 rounded-full text-[0.8em] ${active ? 'bg-forest text-white font-bold' : 'border border-line bg-white/90 text-ink'}`;
+          b.className = `scope-btn btn-pop px-3 py-1 rounded-full text-[0.8em] ${active ? 'bg-amber-400 text-slate-950 font-extrabold' : 'border border-white/15 bg-white/5 text-ink'}`;
         });
         renderSearchResults();
       });
