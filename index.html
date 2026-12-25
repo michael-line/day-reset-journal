@@ -158,7 +158,7 @@
       <div class="journal-card p-4 space-y-3"><h2 class="text-[1.15em] font-extrabold text-ink">🌙 晚課：宣言、接納與暗示</h2><textarea id="evening-boundary" rows="2" placeholder="我不允許我的人生變成……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-direction" rows="2" placeholder="我要往……去。" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-acceptance" rows="2" placeholder="自我接納：今天做得不夠好但願意原諒自己的地方……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-suggestion" rows="2" placeholder="睡前暗示：給明天自己的一句穩定暗示……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><button id="btn-save-history" type="button" class="btn-pop btn-forest-grad w-full py-3 rounded-xl font-extrabold">保存今日重置紀錄</button></div>
       <div class="journal-card p-4 space-y-3"><h3 class="text-[1.05em] font-extrabold text-caramel">✨ 錯誤精煉：下次我可以怎麼做</h3><textarea id="error-raw" rows="2" placeholder="描述今天搞砸或遺憾的事……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><button id="btn-refine-error" type="button" class="btn-pop btn-caramel-grad w-full py-2.5 rounded-xl text-[0.88em] font-extrabold">AI 精煉為三欄卡片</button><div id="error-cards" class="space-y-2"></div></div>
     </section>
-   <section id="tab-game" class="tab-panel hidden space-y-4">
+    <section id="tab-game" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 flex items-center justify-between gap-2 flex-wrap">
         <div><h2 class="text-[1.05em] font-extrabold text-ink">🎯 關：驗證總覽</h2><p class="text-[0.78em] text-muted">今日核心任務已移至「早課」執行與勾選。</p></div>
         <div class="flex items-center gap-2"><span id="task-rate-badge" class="rate-pill px-2.5 py-1 rounded-full text-[0.82em] font-bold">加權完成率 0%</span><button id="btn-go-morning-tasks" type="button" class="btn-pop px-3 py-1.5 rounded-xl border border-sky-300/35 bg-sky-950/70 text-sky-200 text-[0.8em] font-bold">前往早課任務</button></div>
@@ -235,9 +235,9 @@
         date: todayStr(),
         carriedSuggestion: '',
         checkins: [
-          { time: '11:00', evade: '', direction: '', aliveMoment: '' },
-          { time: '15:15', evade: '', direction: '', aliveMoment: '' },
-          { time: '21:00', evade: '', direction: '', aliveMoment: '' }
+          { time: '11:00', evade: '', direction: '', aliveMoment: '', updatedAt: '' },
+          { time: '15:15', evade: '', direction: '', aliveMoment: '', updatedAt: '' },
+          { time: '21:00', evade: '', direction: '', aliveMoment: '', updatedAt: '' }
         ],
         evening: { boundary: '', direction: '', acceptance: '', suggestion: '' }
       },
@@ -606,17 +606,43 @@
 
       const cc = document.getElementById('checkins-container');
       let done = 0;
+      const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+      const slotMin = { '11:00': 660, '15:15': 915, '21:00': 1260 };
+      let closestIdx = 0;
+      let bestDiff = Infinity;
+
+      state.today.checkins.forEach((c, i) => {
+        const diff = Math.abs((slotMin[c.time] ?? 660) - nowMin);
+        if (diff < bestDiff) { bestDiff = diff; closestIdx = i; }
+      });
+
       cc.innerHTML = state.today.checkins.map((c, i) => {
-        if (c.evade || c.direction || c.aliveMoment) done++;
+        const hasContent = Boolean(c.evade || c.direction || c.aliveMoment);
+        if (hasContent) done++;
+        const missingDir = Boolean((c.evade || c.aliveMoment) && !c.direction);
+        const savedLabel = c.updatedAt ? `已存 ${escapeHtml(c.updatedAt)}` : '尚未存檔';
+        const focusBadge = i === closestIdx
+          ? `<span class="text-[0.72em] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">目前時段</span>`
+          : '';
+
         return `
-          <div class="rounded-xl border border-white/12 bg-black/30 p-3 space-y-2">
-            <div class="font-bold text-sky-200 text-[0.9em]">${escapeHtml(c.time)} 校準</div>
+          <div id="checkin-card-${i}" class="rounded-xl border ${missingDir ? 'border-amber-400/65' : 'border-white/12'} bg-black/30 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 font-bold text-sky-200 text-[0.9em]">
+                <span>${escapeHtml(c.time)} 校準</span>${focusBadge}
+              </div>
+              <span class="text-[0.74em] text-muted">${savedLabel}</span>
+            </div>
             <input data-ci="${i}" data-f="evade" value="${escapeHtml(c.evade || '')}" placeholder="我現在在逃避什麼？" class="ci-input dark-field w-full rounded-lg border px-2.5 py-1.5 text-[0.88em]" />
             <div class="grid grid-cols-2 gap-2">
               <button type="button" data-ci="${i}" data-dir="want" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='want'?'btn-forest-grad border-transparent':'bg-white/5 text-sky-200 border-sky-300/25'}">往想要走</button>
               <button type="button" data-ci="${i}" data-dir="avoid" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='avoid'?'btn-caramel-grad border-transparent':'bg-white/5 text-amber-300 border-amber-300/25'}">往討厭走</button>
             </div>
-            <input data-ci="${i}" data-f="aliveMoment" value="${escapeHtml(c.aliveMoment || '')}" placeholder="剛過去時段哪一刻有活著的感覺？" class="ci-input dark-field w-full rounded-lg border px-2.5 py-1.5 text-[0.88em]" />
+            ${missingDir ? `<div class="text-[0.76em] text-amber-300">尚未選擇方向，建議點一下「往想要走」或「往討厭走」。</div>` : ''}
+            <div class="flex gap-2">
+              <input data-ci="${i}" data-f="aliveMoment" value="${escapeHtml(c.aliveMoment || '')}" placeholder="剛過去時段哪一刻有活著的感覺？" class="ci-input dark-field flex-1 min-w-0 rounded-lg border px-2.5 py-1.5 text-[0.88em]" />
+              <button type="button" data-ci="${i}" class="ci-noop btn-pop px-2.5 rounded-lg border border-white/15 bg-white/5 text-[0.78em] text-muted shrink-0">無特別感</button>
+            </div>
           </div>`;
       }).join('');
       document.getElementById('checkin-progress').textContent = `${done} / 3`;
@@ -683,6 +709,12 @@
       renderSearchResults();
     }
 
+    function stampCheckin(idx) {
+      const now = new Date();
+      state.today.checkins[idx].updatedAt =
+        `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    }
+
     function init() {
       document.getElementById('today-date').textContent = todayStr();
       document.getElementById('cfg-gas-url').value = cfg.gasUrl || '';
@@ -717,15 +749,40 @@
       });
 
       document.getElementById('btn-go-morning-tasks').addEventListener('click', () => switchTab('morning'));
-      document.getElementById('checkins-container').addEventListener('input', e => { if (!e.target.classList.contains('ci-input')) return; state.today.checkins[Number(e.target.dataset.ci)][e.target.dataset.f] = e.target.value; debounceSync(); });
-      document.getElementById('checkins-container').addEventListener('click', e => { const btn = e.target.closest('.ci-dir'); if (!btn) return; state.today.checkins[Number(btn.dataset.ci)].direction = btn.dataset.dir; renderAll(); debounceSync(); });
+      document.getElementById('checkins-container').addEventListener('input', e => {
+        if (!e.target.classList.contains('ci-input')) return;
+        const idx = Number(e.target.dataset.ci);
+        state.today.checkins[idx][e.target.dataset.f] = e.target.value;
+        stampCheckin(idx);
+        debounceSync();
+      });
+      document.getElementById('checkins-container').addEventListener('click', e => {
+        const noopBtn = e.target.closest('.ci-noop');
+        if (noopBtn) {
+          const idx = Number(noopBtn.dataset.ci);
+          state.today.checkins[idx].aliveMoment = '無特別感';
+          stampCheckin(idx);
+          renderAll(); debounceSync();
+          return;
+        }
+        const dirBtn = e.target.closest('.ci-dir');
+        if (!dirBtn) return;
+        const idx = Number(dirBtn.dataset.ci);
+        state.today.checkins[idx].direction = dirBtn.dataset.dir;
+        stampCheckin(idx);
+        renderAll(); debounceSync();
+      });
       ['boundary','direction','acceptance','suggestion'].forEach(k => { document.getElementById(`evening-${k}`).addEventListener('input', e => { state.today.evening[k] = e.target.value; debounceSync(); }); });
 
       document.getElementById('btn-save-history').addEventListener('click', async () => {
         const rec = { date: todayStr(), boundary: state.today.evening.boundary, direction: state.today.evening.direction, suggestion: state.today.evening.suggestion, rate: getWeightedRate() };
         const idx = state.history.findIndex(h => h.date === rec.date);
         if (idx >= 0) state.history[idx] = rec; else state.history.unshift(rec);
-        renderAll(); await syncPush(); toast('已保存今日紀錄');
+        renderAll(); await syncPush();
+        const avoidCount = (state.today.checkins || []).filter(c => c.direction === 'avoid').length;
+        toast(avoidCount >= 2
+          ? `已保存今日紀錄（今天有 ${avoidCount} 個時段往討厭走，可做錯誤精煉）`
+          : '已保存今日紀錄');
       });
 
       document.getElementById('btn-refine-error').addEventListener('click', async () => {
@@ -837,7 +894,18 @@
         await syncPull(); await syncPush(); switchTab(prevTab); toast('設定已儲存');
       });
 
-      renderAll(); switchTab(state.currentTab || 'morning'); syncPull();
+      renderAll();
+      if (location.hash === '#day') {
+        switchTab('day');
+        setTimeout(() => {
+          const h = new Date().getHours();
+          const targetId = h >= 20 ? 'checkin-card-2' : h >= 14 ? 'checkin-card-1' : 'checkin-card-0';
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 180);
+      } else {
+        switchTab(state.currentTab || 'morning');
+      }
+      syncPull();
     }
     window.addEventListener('DOMContentLoaded', init);
   </script>
