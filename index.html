@@ -153,7 +153,50 @@
         <form id="form-add-task" class="flex flex-wrap gap-2"><input id="input-task" type="text" placeholder="新增今日核心任務……" class="dark-field w-full sm:flex-1 min-w-0 rounded-xl border px-3 py-2 text-[0.9em]" /><div class="flex gap-2 w-full sm:w-auto"><select id="input-weight" class="dark-field flex-1 sm:flex-none rounded-xl border px-3 py-2 text-[0.85em]"><option value="1">權重 1</option><option value="2" selected>權重 2</option><option value="3">權重 3</option></select><button type="submit" class="btn-pop btn-forest-grad px-4 py-2 rounded-xl font-extrabold text-[0.88em] shrink-0">新增</button></div></form>
       </div>
     </section>
-    <section id="tab-day" class="tab-panel hidden space-y-4"><div class="journal-card p-4 space-y-3"><div class="flex items-center justify-between gap-2"><h2 class="text-[1.15em] font-extrabold text-ink">☀️ 晝：校準（11:00 / 15:15 / 21:00）</h2><span id="checkin-progress" class="rate-pill px-2.5 py-0.5 rounded-full font-bold text-[0.9em] shrink-0">0 / 3</span></div><div id="checkins-container" class="space-y-3"></div></div></section>
+
+    <!-- ☀️ 晝：校準（改為單一自由輸入 + 存檔 + 今天復盤 + 保留提醒） -->
+    <section id="tab-day" class="tab-panel hidden space-y-4">
+      <div class="journal-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="text-[1.15em] font-extrabold text-ink">☀️ 晝：校準</h2>
+            <p id="calibration-reminder-hint" class="text-[0.76em] text-muted">提醒時段：11:00 / 15:15 / 21:00（隨時可自由紀錄）</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-toggle-reminder" type="button" class="btn-pop px-2.5 py-1 rounded-full border border-sky-300/35 bg-sky-950/70 text-sky-200 text-[0.76em] font-bold">提醒：開</button>
+            <span id="checkin-progress" class="rate-pill px-2.5 py-0.5 rounded-full font-bold text-[0.88em]">0 筆</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-white/12 bg-black/30 p-3 space-y-2.5">
+          <textarea
+            id="calibration-input"
+            rows="3"
+            placeholder="逃避/心害/覺察"
+            class="dark-field w-full rounded-xl border p-3 text-[0.92em]"
+          ></textarea>
+          <div class="flex gap-2">
+            <button id="btn-save-calibration" type="button" class="btn-pop btn-forest-grad flex-1 py-2.5 rounded-xl font-extrabold text-[0.9em]">存檔</button>
+            <button id="btn-ai-review" type="button" class="btn-pop btn-caramel-grad flex-1 py-2.5 rounded-xl font-extrabold text-[0.9em]">今天復盤</button>
+          </div>
+        </div>
+
+        <div id="ai-review-card" class="hidden rounded-xl border border-amber-300/40 bg-amber-950/25 p-3.5 space-y-2 text-[0.88em]">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-amber-300">✨ 今日復盤整理</h3>
+            <span id="ai-review-meta" class="text-[0.74em] text-muted"></span>
+          </div>
+          <div class="space-y-1 break-words">
+            <p><b class="text-sky-200">今日心狀：</b><span id="review-mind-state"></span></p>
+            <p><b class="text-sky-200">提升策略：</b><span id="review-strategy"></span></p>
+            <p><b class="text-amber-200">祈願肯定：</b><span id="review-affirmation" class="font-bold text-amber-100"></span></p>
+          </div>
+        </div>
+
+        <div id="checkins-container" class="space-y-2.5"></div>
+      </div>
+    </section>
+
     <section id="tab-evening" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 space-y-3"><h2 class="text-[1.15em] font-extrabold text-ink">🌙 晚課：宣言、接納與暗示</h2><textarea id="evening-boundary" rows="2" placeholder="我不允許我的人生變成……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-direction" rows="2" placeholder="我要往……去。" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-acceptance" rows="2" placeholder="自我接納：今天做得不夠好但願意原諒自己的地方……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><textarea id="evening-suggestion" rows="2" placeholder="睡前暗示：給明天自己的一句穩定暗示……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><button id="btn-save-history" type="button" class="btn-pop btn-forest-grad w-full py-3 rounded-xl font-extrabold">保存今日重置紀錄</button></div>
       <div class="journal-card p-4 space-y-3"><h3 class="text-[1.05em] font-extrabold text-caramel">✨ 錯誤精煉：下次我可以怎麼做</h3><textarea id="error-raw" rows="2" placeholder="描述今天搞砸或遺憾的事……" class="dark-field w-full rounded-xl border p-3 text-[0.92em]"></textarea><button id="btn-refine-error" type="button" class="btn-pop btn-caramel-grad w-full py-2.5 rounded-xl text-[0.88em] font-extrabold">AI 精煉為三欄卡片</button><div id="error-cards" class="space-y-2"></div></div>
@@ -220,6 +263,7 @@
     const CFG_KEY = 'reset_journal_v2_cfg';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwLWYI2XtGyzahfOaziGHTg0brt2OLTE7f1a7yHTgdb7g5kNRqDAQzDUDBlbpVbM0fo/exec';
     const BUCKET_KEYS = ['thought_rectification', 'life_capsule', 'wisdom_quotes'];
+    const REMINDER_SLOTS = ['11:00', '15:15', '21:00'];
 
     function todayStr() {
       const d = new Date();
@@ -230,15 +274,14 @@
     const defaultState = {
       fontSize: 'lg',
       currentTab: 'morning',
+      reminderEnabled: true,
+      lastNotifiedSlot: '',
       blueprint: { identity: '', visionText: '', visionImages: [] },
       today: {
         date: todayStr(),
         carriedSuggestion: '',
-        checkins: [
-          { time: '11:00', evade: '', direction: '', aliveMoment: '', updatedAt: '' },
-          { time: '15:15', evade: '', direction: '', aliveMoment: '', updatedAt: '' },
-          { time: '21:00', evade: '', direction: '', aliveMoment: '', updatedAt: '' }
-        ],
+        checkins: [], // 自由紀錄陣列：{ id, time, text }
+        aiReview: { mindState: '', strategy: '', affirmation: '', updatedAt: '' },
         evening: { boundary: '', direction: '', acceptance: '', suggestion: '' }
       },
       tasks: [{ id: 't1', text: '完成今日核心行動', weight: 2, done: false }],
@@ -252,8 +295,38 @@
     let prevTab = 'morning';
     let syncTimer = null;
     let isAnalyzing = false;
+    let isReviewing = false;
     let isEditingBlueprint = false;
     let currentSearchScope = 'all';
+
+    function normalizeCheckins(rawCheckins) {
+      if (!Array.isArray(rawCheckins)) return [];
+      const out = [];
+      rawCheckins.forEach((c, idx) => {
+        if (!c) return;
+        // 相容舊版固定時段 { time, evade, direction, aliveMoment, updatedAt }
+        if (typeof c.text === 'string') {
+          const text = c.text.trim();
+          if (!text) return;
+          out.push({
+            id: c.id || `cal_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+            time: String(c.time || c.updatedAt || '').trim() || '未標記',
+            text
+          });
+        } else {
+          const parts = [c.evade, c.aliveMoment].map(s => String(s || '').trim()).filter(Boolean);
+          if (c.direction === 'want') parts.push('方向：往想要走');
+          if (c.direction === 'avoid') parts.push('方向：往討厭走');
+          if (!parts.length) return;
+          out.push({
+            id: c.id || `cal_legacy_${idx}`,
+            time: String(c.updatedAt || c.time || '').trim() || '舊紀錄',
+            text: parts.join('｜')
+          });
+        }
+      });
+      return out;
+    }
 
     function normalizeAttachment(att) {
       if (!att || !att.viewUrl) return null;
@@ -313,16 +386,25 @@
       const merged = { ...structuredClone(defaultState), ...p };
       const legacyMorning = p.today?.morning || {};
       const bp = p.blueprint || {};
+      merged.reminderEnabled = p.reminderEnabled !== false;
+      merged.lastNotifiedSlot = String(p.lastNotifiedSlot || '');
       merged.blueprint = {
         identity: String(bp.identity || legacyMorning.identity || '').trim(),
         visionText: String(bp.visionText || legacyMorning.visionText || '').trim(),
         visionImages: Array.isArray(bp.visionImages) ? bp.visionImages : (Array.isArray(legacyMorning.visionImages) ? legacyMorning.visionImages : [])
       };
+      const rawReview = p.today?.aiReview || {};
       merged.today = {
         ...structuredClone(defaultState.today),
         ...(p.today || {}),
         carriedSuggestion: String(p.today?.carriedSuggestion || '').trim(),
-        checkins: Array.isArray(p.today?.checkins) && p.today.checkins.length ? p.today.checkins : structuredClone(defaultState.today.checkins),
+        checkins: normalizeCheckins(p.today?.checkins),
+        aiReview: {
+          mindState: String(rawReview.mindState || '').trim(),
+          strategy: String(rawReview.strategy || '').trim(),
+          affirmation: String(rawReview.affirmation || '').trim(),
+          updatedAt: String(rawReview.updatedAt || '').trim()
+        },
         evening: { ...structuredClone(defaultState.today.evening), ...(p.today?.evening || {}) }
       };
       merged.tasks = Array.isArray(p.tasks) ? p.tasks : structuredClone(defaultState.tasks);
@@ -516,11 +598,18 @@
         items.push({ scope: 'morning', label: `早課 · 核心任務 (${t.done ? '完成' : '未完成'})`, text: `${t.text} [權重 ${t.weight || 1}]` });
       });
       (state.today?.checkins || []).forEach(c => {
-        const txt = `逃避：${c.evade || ''}｜方向：${c.direction || ''}｜活著：${c.aliveMoment || ''}`;
-        if (c.evade || c.direction || c.aliveMoment) {
-          items.push({ scope: 'day', label: `校準 · ${c.time}`, text: txt });
+        if (c.text) {
+          items.push({ scope: 'day', label: `校準 · ${c.time || ''}`, text: c.text });
         }
       });
+      const rev = state.today?.aiReview || {};
+      if (rev.mindState || rev.strategy || rev.affirmation) {
+        items.push({
+          scope: 'day',
+          label: '校準 · 今日復盤',
+          text: `心狀：${rev.mindState || ''}｜策略：${rev.strategy || ''}｜祈願：${rev.affirmation || ''}`
+        });
+      }
       const ev = state.today?.evening || {};
       if (ev.boundary || ev.direction || ev.acceptance || ev.suggestion) {
         items.push({
@@ -580,6 +669,71 @@
         pick.map(p => `• [${p.label}] ${p.text}`).join('\n');
     }
 
+    function buildLocalDailyReview(logs) {
+      const joined = logs.map(l => l.text).join(' ');
+      const hasAvoid = /逃避|怕|拖延|抗拒|心害/.test(joined);
+      const mindState = hasAvoid
+        ? `今日共 ${logs.length} 筆覺察，帶有對不確定性或壓力的逃避訊號，但已能即時看見心害。`
+        : `今日共 ${logs.length} 筆覺察，整體處於持續觀察與自我校準的狀態。`;
+      const strategy = '把下一個行動縮小到 5 分鐘內可完成的一步，先求啟動再求完美，並用呼吸拉回當下。';
+      const affirmation = '我看見自己的逃避與脆弱，但我依然有能力溫柔且堅定地往前走一步。';
+      return { mindState, strategy, affirmation };
+    }
+
+    function renderCalibrationSection() {
+      const logs = state.today.checkins || [];
+      document.getElementById('checkin-progress').textContent = `${logs.length} 筆`;
+
+      const remBtn = document.getElementById('btn-toggle-reminder');
+      remBtn.textContent = state.reminderEnabled ? '提醒：開' : '提醒：關';
+      remBtn.className = state.reminderEnabled
+        ? 'btn-pop px-2.5 py-1 rounded-full border border-sky-300/35 bg-sky-950/70 text-sky-200 text-[0.76em] font-bold'
+        : 'btn-pop px-2.5 py-1 rounded-full border border-white/15 bg-white/5 text-muted text-[0.76em] font-bold';
+
+      const rev = state.today.aiReview || {};
+      const revCard = document.getElementById('ai-review-card');
+      if (rev.mindState || rev.strategy || rev.affirmation) {
+        document.getElementById('ai-review-meta').textContent = rev.updatedAt ? `更新於 ${rev.updatedAt}` : '';
+        document.getElementById('review-mind-state').textContent = rev.mindState || '';
+        document.getElementById('review-strategy').textContent = rev.strategy || '';
+        document.getElementById('review-affirmation').textContent = rev.affirmation || '';
+        revCard.classList.remove('hidden');
+      } else {
+        revCard.classList.add('hidden');
+      }
+
+      const cc = document.getElementById('checkins-container');
+      if (!logs.length) {
+        cc.innerHTML = `<div class="rounded-xl border border-white/10 bg-black/25 p-4 text-center text-[0.86em] text-muted">今天尚未有校準紀錄，輸入後按「存檔」即可開始。</div>`;
+        return;
+      }
+
+      cc.innerHTML = [...logs].reverse().map((c) => `
+        <div class="rounded-xl border border-white/12 bg-black/30 p-3 space-y-1.5 break-words">
+          <div class="flex items-center justify-between gap-2 text-[0.76em] text-muted">
+            <span>已存 ${escapeHtml(c.time || '')}</span>
+            <button type="button" data-cid="${escapeHtml(c.id)}" class="btn-del-calib text-amber-300 hover:underline font-bold">刪除</button>
+          </div>
+          <div class="text-[0.9em] text-ink whitespace-pre-wrap leading-relaxed">${escapeHtml(c.text || '')}</div>
+        </div>
+      `).join('');
+    }
+
+    function checkReminderSlots() {
+      if (!state.reminderEnabled) return;
+      const now = new Date();
+      const hm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const stampKey = `${todayStr()}_${hm}`;
+      if (!REMINDER_SLOTS.includes(hm) || state.lastNotifiedSlot === stampKey) return;
+      state.lastNotifiedSlot = stampKey;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      toast(`⏰ 校準提醒（${hm}）：花 1 分鐘寫下此刻的逃避 / 心害 / 覺察`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('一日重置手札 · 校準提醒', { body: `${hm} 到了，記錄一下此刻的逃避、心害或覺察。` });
+      }
+    }
+
     function renderAll() {
       document.body.className = `font-${state.fontSize || 'lg'} min-h-screen flex flex-col`;
 
@@ -604,48 +758,7 @@
         `<a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer" class="block rounded-xl overflow-hidden border border-sky-300/25 bg-black/40 p-2 text-[0.78em] text-sky-200 truncate">${escapeHtml(img.name)}</a>`
       ).join('');
 
-      const cc = document.getElementById('checkins-container');
-      let done = 0;
-      const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-      const slotMin = { '11:00': 660, '15:15': 915, '21:00': 1260 };
-      let closestIdx = 0;
-      let bestDiff = Infinity;
-
-      state.today.checkins.forEach((c, i) => {
-        const diff = Math.abs((slotMin[c.time] ?? 660) - nowMin);
-        if (diff < bestDiff) { bestDiff = diff; closestIdx = i; }
-      });
-
-      cc.innerHTML = state.today.checkins.map((c, i) => {
-        const hasContent = Boolean(c.evade || c.direction || c.aliveMoment);
-        if (hasContent) done++;
-        const missingDir = Boolean((c.evade || c.aliveMoment) && !c.direction);
-        const savedLabel = c.updatedAt ? `已存 ${escapeHtml(c.updatedAt)}` : '尚未存檔';
-        const focusBadge = i === closestIdx
-          ? `<span class="text-[0.72em] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">目前時段</span>`
-          : '';
-
-        return `
-          <div id="checkin-card-${i}" class="rounded-xl border ${missingDir ? 'border-amber-400/65' : 'border-white/12'} bg-black/30 p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5 font-bold text-sky-200 text-[0.9em]">
-                <span>${escapeHtml(c.time)} 校準</span>${focusBadge}
-              </div>
-              <span class="text-[0.74em] text-muted">${savedLabel}</span>
-            </div>
-            <input data-ci="${i}" data-f="evade" value="${escapeHtml(c.evade || '')}" placeholder="我現在在逃避什麼？" class="ci-input dark-field w-full rounded-lg border px-2.5 py-1.5 text-[0.88em]" />
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-ci="${i}" data-dir="want" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='want'?'btn-forest-grad border-transparent':'bg-white/5 text-sky-200 border-sky-300/25'}">往想要走</button>
-              <button type="button" data-ci="${i}" data-dir="avoid" class="ci-dir btn-pop py-1.5 rounded-lg text-[0.85em] font-bold border ${c.direction==='avoid'?'btn-caramel-grad border-transparent':'bg-white/5 text-amber-300 border-amber-300/25'}">往討厭走</button>
-            </div>
-            ${missingDir ? `<div class="text-[0.76em] text-amber-300">尚未選擇方向，建議點一下「往想要走」或「往討厭走」。</div>` : ''}
-            <div class="flex gap-2">
-              <input data-ci="${i}" data-f="aliveMoment" value="${escapeHtml(c.aliveMoment || '')}" placeholder="剛過去時段哪一刻有活著的感覺？" class="ci-input dark-field flex-1 min-w-0 rounded-lg border px-2.5 py-1.5 text-[0.88em]" />
-              <button type="button" data-ci="${i}" class="ci-noop btn-pop px-2.5 rounded-lg border border-white/15 bg-white/5 text-[0.78em] text-muted shrink-0">無特別感</button>
-            </div>
-          </div>`;
-      }).join('');
-      document.getElementById('checkin-progress').textContent = `${done} / 3`;
+      renderCalibrationSection();
 
       document.getElementById('evening-boundary').value = state.today.evening.boundary || '';
       document.getElementById('evening-direction').value = state.today.evening.direction || '';
@@ -709,12 +822,6 @@
       renderSearchResults();
     }
 
-    function stampCheckin(idx) {
-      const now = new Date();
-      state.today.checkins[idx].updatedAt =
-        `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    }
-
     function init() {
       document.getElementById('today-date').textContent = todayStr();
       document.getElementById('cfg-gas-url').value = cfg.gasUrl || '';
@@ -749,29 +856,97 @@
       });
 
       document.getElementById('btn-go-morning-tasks').addEventListener('click', () => switchTab('morning'));
-      document.getElementById('checkins-container').addEventListener('input', e => {
-        if (!e.target.classList.contains('ci-input')) return;
-        const idx = Number(e.target.dataset.ci);
-        state.today.checkins[idx][e.target.dataset.f] = e.target.value;
-        stampCheckin(idx);
-        debounceSync();
-      });
-      document.getElementById('checkins-container').addEventListener('click', e => {
-        const noopBtn = e.target.closest('.ci-noop');
-        if (noopBtn) {
-          const idx = Number(noopBtn.dataset.ci);
-          state.today.checkins[idx].aliveMoment = '無特別感';
-          stampCheckin(idx);
-          renderAll(); debounceSync();
-          return;
+
+      // 校準：開關提醒
+      document.getElementById('btn-toggle-reminder').addEventListener('click', async () => {
+        state.reminderEnabled = !state.reminderEnabled;
+        if (state.reminderEnabled && 'Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch {}
         }
-        const dirBtn = e.target.closest('.ci-dir');
-        if (!dirBtn) return;
-        const idx = Number(dirBtn.dataset.ci);
-        state.today.checkins[idx].direction = dirBtn.dataset.dir;
-        stampCheckin(idx);
-        renderAll(); debounceSync();
+        renderAll();
+        debounceSync();
+        toast(state.reminderEnabled ? '已開啟 11:00 / 15:15 / 21:00 校準提醒' : '已暫停校準提醒');
       });
+
+      // 校準：存檔
+      document.getElementById('btn-save-calibration').addEventListener('click', async () => {
+        const input = document.getElementById('calibration-input');
+        const text = input.value.trim();
+        if (!text) return toast('請先輸入逃避、心害或覺察內容');
+        const now = new Date();
+        const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        if (!Array.isArray(state.today.checkins)) state.today.checkins = [];
+        state.today.checkins.push({ id: 'cal_' + Date.now(), time, text });
+        input.value = '';
+        renderCalibrationSection();
+        renderSearchResults();
+        await syncPush();
+        toast(`已存檔（${time}）`);
+      });
+
+      // 校準：刪除單筆
+      document.getElementById('checkins-container').addEventListener('click', async (e) => {
+        const btn = e.target.closest('.btn-del-calib');
+        if (!btn) return;
+        const cid = btn.dataset.cid;
+        state.today.checkins = (state.today.checkins || []).filter(c => c.id !== cid);
+        renderCalibrationSection();
+        renderSearchResults();
+        await syncPush();
+        toast('已刪除校準紀錄');
+      });
+
+      // 校準：今天復盤
+      document.getElementById('btn-ai-review').addEventListener('click', async () => {
+        if (isReviewing) return;
+        const logs = state.today.checkins || [];
+        if (!logs.length) return toast('今天還沒有校準紀錄可復盤');
+        const btn = document.getElementById('btn-ai-review');
+        isReviewing = true;
+        btn.disabled = true;
+        btn.textContent = '復盤中...';
+        try {
+          const digest = logs.map(l => `[${l.time}] ${l.text}`).join('\n');
+          const res = await callGas({
+            action: 'analyzeEntry',
+            payload: {
+              mode: 'daily_review',
+              text: `請整理以下今日校準紀錄，回傳 JSON：{"mindState":"今日心狀","strategy":"提升策略","affirmation":"祈願肯定（一句話）"}\n\n${digest}`
+            }
+          });
+          let parsed = res;
+          if (typeof res?.summary === 'string' && res.summary.trim().startsWith('{')) {
+            try { parsed = JSON.parse(res.summary.trim()); } catch {}
+          }
+          const now = new Date();
+          const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+          state.today.aiReview = {
+            mindState: String(parsed?.mindState || res?.title || '').trim() || buildLocalDailyReview(logs).mindState,
+            strategy: String(parsed?.strategy || res?.summary || '').trim() || buildLocalDailyReview(logs).strategy,
+            affirmation: String(parsed?.affirmation || res?.quoteCandidate || '').trim() || buildLocalDailyReview(logs).affirmation,
+            updatedAt: timeStr
+          };
+          renderCalibrationSection();
+          renderSearchResults();
+          await syncPush();
+          toast('已完成今日復盤');
+        } catch {
+          const fb = buildLocalDailyReview(logs);
+          const now = new Date();
+          state.today.aiReview = {
+            ...fb,
+            updatedAt: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`
+          };
+          renderCalibrationSection();
+          debounceSync();
+          toast('後端未啟用 daily_review，已改用本機復盤整理');
+        } finally {
+          isReviewing = false;
+          btn.disabled = false;
+          btn.textContent = '今天復盤';
+        }
+      });
+
       ['boundary','direction','acceptance','suggestion'].forEach(k => { document.getElementById(`evening-${k}`).addEventListener('input', e => { state.today.evening[k] = e.target.value; debounceSync(); }); });
 
       document.getElementById('btn-save-history').addEventListener('click', async () => {
@@ -779,10 +954,7 @@
         const idx = state.history.findIndex(h => h.date === rec.date);
         if (idx >= 0) state.history[idx] = rec; else state.history.unshift(rec);
         renderAll(); await syncPush();
-        const avoidCount = (state.today.checkins || []).filter(c => c.direction === 'avoid').length;
-        toast(avoidCount >= 2
-          ? `已保存今日紀錄（今天有 ${avoidCount} 個時段往討厭走，可做錯誤精煉）`
-          : '已保存今日紀錄');
+        toast('已保存今日紀錄');
       });
 
       document.getElementById('btn-refine-error').addEventListener('click', async () => {
@@ -877,7 +1049,7 @@
           const res = await callGas({ action: 'analyzeEntry', payload: { mode: 'query_journal', text: `問題：${question}\n\n以下為 App 內紀錄摘要：\n${digest}` } });
           out.textContent = res?.summary || res?.answer || res?.title || JSON.stringify(res, null, 2);
           toast('AI 已完成資料整理');
-        } catch (err) {
+        } catch {
           out.textContent = buildLocalAiSummary(question);
           toast('後端未啟用 query_journal，已改用本機彙整');
         } finally { btn.disabled = false; btn.textContent = 'AI 查詢並整理'; }
@@ -897,14 +1069,12 @@
       renderAll();
       if (location.hash === '#day') {
         switchTab('day');
-        setTimeout(() => {
-          const h = new Date().getHours();
-          const targetId = h >= 20 ? 'checkin-card-2' : h >= 14 ? 'checkin-card-1' : 'checkin-card-0';
-          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 180);
+        setTimeout(() => document.getElementById('tab-day')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
       } else {
         switchTab(state.currentTab || 'morning');
       }
+      checkReminderSlots();
+      setInterval(checkReminderSlots, 30000);
       syncPull();
     }
     window.addEventListener('DOMContentLoaded', init);
