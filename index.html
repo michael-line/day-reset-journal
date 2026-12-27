@@ -154,13 +154,16 @@
       </div>
     </section>
 
-    <!-- ☀️ 晝：校準（改為單一自由輸入 + 存檔 + 今天復盤 + 保留提醒） -->
+    <!-- ☀️ 晝：校準（改為單一自由輸入 + 存檔 + 今天復盤 + 保留提醒 + 顯示日期） -->
     <section id="tab-day" class="tab-panel hidden space-y-4">
       <div class="journal-card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h2 class="text-[1.15em] font-extrabold text-ink">☀️ 晝：校準</h2>
-            <p id="calibration-reminder-hint" class="text-[0.76em] text-muted">提醒時段：11:00 / 15:15 / 21:00（隨時可自由紀錄）</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-[1.15em] font-extrabold text-ink">☀️ 晝：校準</h2>
+              <span id="calibration-date-badge" class="text-[0.76em] px-2 py-0.5 rounded-full bg-sky-950/80 border border-sky-300/30 text-sky-200 font-bold"></span>
+            </div>
+            <p id="calibration-reminder-hint" class="text-[0.76em] text-muted">提醒時段：11:00 / 15:15 / 21:00（每日個別紀錄）</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="btn-toggle-reminder" type="button" class="btn-pop px-2.5 py-1 rounded-full border border-sky-300/35 bg-sky-950/70 text-sky-200 text-[0.76em] font-bold">提醒：開</button>
@@ -182,8 +185,8 @@
         </div>
 
         <div id="ai-review-card" class="hidden rounded-xl border border-amber-300/40 bg-amber-950/25 p-3.5 space-y-2 text-[0.88em]">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="font-extrabold text-amber-300">✨ 今日復盤整理</h3>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-extrabold text-amber-300">✨ 今日復盤整理 <span id="ai-review-date" class="text-[0.82em] text-amber-200/90 font-normal"></span></h3>
             <span id="ai-review-meta" class="text-[0.74em] text-muted"></span>
           </div>
           <div class="space-y-1 break-words">
@@ -304,7 +307,6 @@
       const out = [];
       rawCheckins.forEach((c, idx) => {
         if (!c) return;
-        // 相容舊版固定時段 { time, evade, direction, aliveMoment, updatedAt }
         if (typeof c.text === 'string') {
           const text = c.text.trim();
           if (!text) return;
@@ -438,7 +440,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__tt);
-      window.__tt = setTimeout(() => el.classList.add('hidden'), 3600);
+      window.__tt = setTimeout(() => el.classList.add('hidden'), 4200);
     }
 
     function setSyncStatus(text) {
@@ -597,16 +599,17 @@
       (state.tasks || []).forEach(t => {
         items.push({ scope: 'morning', label: `早課 · 核心任務 (${t.done ? '完成' : '未完成'})`, text: `${t.text} [權重 ${t.weight || 1}]` });
       });
+      const dayLabelDate = state.today?.date || todayStr();
       (state.today?.checkins || []).forEach(c => {
         if (c.text) {
-          items.push({ scope: 'day', label: `校準 · ${c.time || ''}`, text: c.text });
+          items.push({ scope: 'day', label: `校準 · ${dayLabelDate} ${c.time || ''}`, text: c.text });
         }
       });
       const rev = state.today?.aiReview || {};
       if (rev.mindState || rev.strategy || rev.affirmation) {
         items.push({
           scope: 'day',
-          label: '校準 · 今日復盤',
+          label: `校準 · ${dayLabelDate} 今日復盤`,
           text: `心狀：${rev.mindState || ''}｜策略：${rev.strategy || ''}｜祈願：${rev.affirmation || ''}`
         });
       }
@@ -681,7 +684,9 @@
     }
 
     function renderCalibrationSection() {
+      const dayDate = state.today?.date || todayStr();
       const logs = state.today.checkins || [];
+      document.getElementById('calibration-date-badge').textContent = dayDate;
       document.getElementById('checkin-progress').textContent = `${logs.length} 筆`;
 
       const remBtn = document.getElementById('btn-toggle-reminder');
@@ -693,7 +698,8 @@
       const rev = state.today.aiReview || {};
       const revCard = document.getElementById('ai-review-card');
       if (rev.mindState || rev.strategy || rev.affirmation) {
-        document.getElementById('ai-review-meta').textContent = rev.updatedAt ? `更新於 ${rev.updatedAt}` : '';
+        document.getElementById('ai-review-date').textContent = `(${dayDate})`;
+        document.getElementById('ai-review-meta').textContent = rev.updatedAt ? `${dayDate} · 更新於 ${rev.updatedAt}` : dayDate;
         document.getElementById('review-mind-state').textContent = rev.mindState || '';
         document.getElementById('review-strategy').textContent = rev.strategy || '';
         document.getElementById('review-affirmation').textContent = rev.affirmation || '';
@@ -704,14 +710,14 @@
 
       const cc = document.getElementById('checkins-container');
       if (!logs.length) {
-        cc.innerHTML = `<div class="rounded-xl border border-white/10 bg-black/25 p-4 text-center text-[0.86em] text-muted">今天尚未有校準紀錄，輸入後按「存檔」即可開始。</div>`;
+        cc.innerHTML = `<div class="rounded-xl border border-white/10 bg-black/25 p-4 text-center text-[0.86em] text-muted">${escapeHtml(dayDate)} 尚未有校準紀錄，輸入後按「存檔」即可開始。</div>`;
         return;
       }
 
       cc.innerHTML = [...logs].reverse().map((c) => `
         <div class="rounded-xl border border-white/12 bg-black/30 p-3 space-y-1.5 break-words">
           <div class="flex items-center justify-between gap-2 text-[0.76em] text-muted">
-            <span>已存 ${escapeHtml(c.time || '')}</span>
+            <span>${escapeHtml(dayDate)} · 已存 ${escapeHtml(c.time || '')}</span>
             <button type="button" data-cid="${escapeHtml(c.id)}" class="btn-del-calib text-amber-300 hover:underline font-bold">刪除</button>
           </div>
           <div class="text-[0.9em] text-ink whitespace-pre-wrap leading-relaxed">${escapeHtml(c.text || '')}</div>
@@ -736,6 +742,7 @@
 
     function renderAll() {
       document.body.className = `font-${state.fontSize || 'lg'} min-h-screen flex flex-col`;
+      document.getElementById('today-date').textContent = state.today?.date || todayStr();
 
       const prevSug = getPreviousSuggestion();
       document.getElementById('prev-suggestion-meta').textContent = prevSug ? `來源：${prevSug.date}` : '無紀錄';
@@ -906,12 +913,13 @@
         btn.disabled = true;
         btn.textContent = '復盤中...';
         try {
-          const digest = logs.map(l => `[${l.time}] ${l.text}`).join('\n');
+          const dayDate = state.today?.date || todayStr();
+          const digest = logs.map(l => `[${dayDate} ${l.time}] ${l.text}`).join('\n');
           const res = await callGas({
             action: 'analyzeEntry',
             payload: {
               mode: 'daily_review',
-              text: `請整理以下今日校準紀錄，回傳 JSON：{"mindState":"今日心狀","strategy":"提升策略","affirmation":"祈願肯定（一句話）"}\n\n${digest}`
+              text: `日期：${dayDate}\n請整理以下今日校準紀錄，回傳 JSON：{"mindState":"今日心狀","strategy":"提升策略","affirmation":"祈願肯定（一句話）"}\n\n${digest}`
             }
           });
           let parsed = res;
@@ -929,8 +937,8 @@
           renderCalibrationSection();
           renderSearchResults();
           await syncPush();
-          toast('已完成今日復盤');
-        } catch {
+          toast(`已完成 ${dayDate} 復盤`);
+        } catch (err) {
           const fb = buildLocalDailyReview(logs);
           const now = new Date();
           state.today.aiReview = {
@@ -939,7 +947,7 @@
           };
           renderCalibrationSection();
           debounceSync();
-          toast('後端未啟用 daily_review，已改用本機復盤整理');
+          toast(`後端復盤失敗（${err?.message || '未知錯誤'}），已改用本機整理`);
         } finally {
           isReviewing = false;
           btn.disabled = false;
